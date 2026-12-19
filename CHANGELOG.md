@@ -6,6 +6,12 @@ validation evidence live in the [developer documentation](docs/README.md#contrib
 
 ## [Unreleased]
 
+- Added an opt-in macOS 27.3 Siri developer preview of the five recording
+  actions, with explicit confirmation before starting capture and English and
+  Spanish prompts. Standard builds keep the existing macOS 15 minimum and
+  Shortcuts behavior.
+- Preview users can bookmark takes and check microphone and system audio activity.
+
 ## [1.5.1] - 2026-10-20
 
 ### Changed

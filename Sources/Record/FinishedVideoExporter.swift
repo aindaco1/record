@@ -70,6 +70,16 @@ enum FinishedSessionExporter {
                 fileManager: fileManager
             )
         }
+        // Keep preview markers during recovery, even if the user reverted to a standard build.
+        let markers = try TakeMarkers.read(in: sourceDirectory)
+        if !markers.isEmpty {
+            try JSONEncoder().encode(markers).write(
+                to: partialURL.appendingPathComponent(TakeMarkers.name),
+                options: .withoutOverwriting)
+            guard try TakeMarkers.read(in: partialURL) == markers else {
+                throw ExportError.invalidSource
+            }
+        }
         _ = try validatedManifest(in: partialURL, fileManager: fileManager)
         try fileManager.moveItem(at: partialURL, to: finalURL)
 

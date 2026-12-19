@@ -3,6 +3,14 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 artifacts_root="$repo_root/.build/release-artifacts"
+build=(swift build --build-system swiftbuild -c release --arch arm64 --disable-automatic-resolution)
+if [[ $# == 1 && "$1" == --siri-preview ]]; then
+    artifacts_root="$repo_root/.build/siri-preview"
+    build+=(-Xswiftc -DSIRI_PREVIEW)
+elif [[ $# != 0 ]]; then
+    echo "usage: $0 [--siri-preview]" >&2
+    exit 64
+fi
 app_path="$artifacts_root/Record.app"
 version="${RECORD_VERSION:-0.0.0-dev}"
 build_number="${RECORD_BUILD_NUMBER:-1}"
@@ -22,11 +30,8 @@ mkdir -p \
     "$app_path/Contents/XPCServices/RecordReportSender.xpc/Contents/MacOS"
 
 cd "$repo_root"
-swift build --build-system swiftbuild -c release --arch arm64 --disable-automatic-resolution
-binary_path="$(
-    swift build --build-system swiftbuild -c release --arch arm64 --disable-automatic-resolution \
-        --show-bin-path
-)/record"
+"${build[@]}"
+binary_path="$("${build[@]}" --show-bin-path)/record"
 binary_root="$(dirname "$binary_path")"
 model_downloader_binary="$binary_root/record-model-downloader"
 sparkle_framework="$binary_root/Sparkle.framework"
@@ -119,4 +124,5 @@ if codesign --verify "$app_path" >/dev/null 2>&1; then
     echo "expected unsigned app before the release signing step" >&2
     exit 1
 fi
+python3 "$repo_root/scripts/ci/check-app-intents.py" "$app_path" "$@"
 echo "$app_path"

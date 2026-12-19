@@ -67,6 +67,9 @@ struct Run: ParsableCommand {
             controller?.performRecordingCommand(request, interactive: true)
                 ?? .init(id: request.id, snapshot: .init(phase: .idle), failure: .unavailable)
         }
+        #if SIRI_PREVIEW && os(macOS) && arch(arm64) && compiler(>=6.4) && canImport(AppIntents, _version: 301.2.12.2)
+            if #available(macOS 27.3, *) { MarkKeeperIntent.owner = controller }
+        #endif
         RecordAppShortcuts.updateAppShortcutParameters()
 
         let sigint = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
@@ -769,6 +772,54 @@ final class AppController {
         settingsController.updateRecordingShortcutFailures(
             screenshotShortcutRegistrar.applyRecording(RecordingShortcuts()))
     }
+
+    #if SIRI_PREVIEW && os(macOS) && arch(arm64) && compiler(>=6.4) && canImport(AppIntents, _version: 301.2.12.2)
+        func markKeeper() throws {
+            guard controlSnapshot.phase == .recording, let activeRecording,
+                activeRecording.mode != .dictation
+            else { throw RecordingControlMailbox.MailboxError.unavailable }
+            switch activeRecording {
+            case .audio(let session):
+                try TakeMarkers.mark(
+                    in: session.dir, elapsed: Date().timeIntervalSince(session.startedAt))
+            case .video(let session):
+                try TakeMarkers.mark(
+                    in: session.dir, elapsed: videoElapsedClock.elapsed(at: Date()))
+            }
+        }
+
+        func inputActivity() async -> String? {
+            guard controlSnapshot.phase == .recording, let activeRecording else { return nil }
+            let levels: (microphone: Double, system: Double)
+            switch activeRecording {
+            case .audio(let session): levels = session.audioLevels
+            case .video(let session):
+                levels = await session.audioLevels()
+                guard case .video(let current) = self.activeRecording, session.id == current.id,
+                    controlSnapshot.phase == .recording
+                else { return nil }
+            }
+            let (mic, system) = Self.inputMessages(
+                levels, microphone: recordingAudio.includeMicrophone,
+                computer: recordingAudio.includeSystemAudio)
+            return L10n.text(mic) + ". " + L10n.text(system) + "."
+        }
+
+        static func inputMessages(
+            _ levels: (microphone: Double, system: Double),
+            microphone: Bool, computer: Bool
+        ) -> (String, String) {
+            let mic =
+                microphone
+                ? (levels.microphone > 0 ? "Microphone active" : "Microphone quiet")
+                : "Microphone off"
+            let system =
+                computer
+                ? (levels.system > 0 ? "System audio active" : "System audio quiet")
+                : "System audio off"
+            return (mic, system)
+        }
+    #endif
 
     private var controlSnapshot: RecordingControl.Snapshot {
         let mode = activeRecording?.mode.controlMode ?? requestedRecordingMode?.controlMode

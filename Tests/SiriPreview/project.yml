@@ -1,0 +1,81 @@
+name: RecordPilot
+options:
+  deploymentTarget:
+    macOS: '15.0'
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    ARCHS: arm64
+    ENABLE_HARDENED_RUNTIME: YES
+packages:
+  Record:
+    path: Record
+  native:
+    path: Record/shared/dust-wave-platform/native
+  desktop:
+    path: Record/shared/dust-wave-platform/desktop
+  FluidAudio:
+    url: https://github.com/FluidInference/FluidAudio.git
+    exactVersion: 0.15.7
+  swift-argument-parser:
+    url: https://github.com/apple/swift-argument-parser.git
+    exactVersion: 1.8.2
+targets:
+  RecordPilot:
+    platform: macOS
+    type: application
+    configFiles:
+      Debug: SiriPreview.xcconfig
+    sources:
+      - path: Record/Sources/Record
+        excludes: [Info.plist, Resources]
+      - path: Pilot.swift
+      - path: Localization
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: com.aindaco.record.siripilot
+      INFOPLIST_KEY_CFBundleDisplayName: RecordPilot
+      MARKETING_VERSION: 1.0
+      CURRENT_PROJECT_VERSION: 1
+      ENABLE_APP_SANDBOX: YES
+      ENABLE_USER_SELECTED_FILES: none
+    dependencies:
+      - package: Record
+        product: RecordCore
+      - package: Record
+        product: RecordCapture
+      - package: Record
+        product: RecordMedia
+      - package: Record
+        product: RecordSpeech
+      - package: native
+        product: DustWaveAppleIntelligence
+      - package: desktop
+        product: DustWaveUpdates
+      - package: desktop
+        product: DustWaveDiagnostics
+      - package: FluidAudio
+        product: FluidAudio
+      - package: swift-argument-parser
+        product: ArgumentParser
+  StatusTests:
+    type: bundle.ui-testing
+    configFiles:
+      Debug: Development.xcconfig
+    platform: macOS
+    deploymentTarget: '27.3'
+    sources: [UITests]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: com.aindaco.record.siripilot.tests
+      TEST_TARGET_NAME: RecordPilot
+    dependencies:
+      - target: RecordPilot
+schemes:
+  Discovery:
+    build:
+      targets:
+        RecordPilot: all
+        StatusTests: [test]
+    test:
+      targets: [StatusTests]

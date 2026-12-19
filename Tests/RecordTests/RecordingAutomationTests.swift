@@ -130,7 +130,11 @@ final class RecordingAutomationTests: XCTestCase, @unchecked Sendable {
         }
         let start = StartRecordingIntent()
         start.mode = .dictation
-        let result = try await start.perform()
+        #if SIRI_PREVIEW
+            let result = try await start.start { XCTAssertEqual($0, .dictation) }
+        #else
+            let result = try await start.perform()
+        #endif
         XCTAssertEqual(result.value, "Recording")
         _ = try await StopRecordingIntent().perform()
         _ = try await PauseRecordingIntent().perform()

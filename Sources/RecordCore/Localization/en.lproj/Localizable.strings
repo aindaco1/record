@@ -88,6 +88,8 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Before vocabulary</string>
 	<key>Before you start</key>
 	<string>Before you start</string>
+	<key>Bookmark the current take three seconds before the request in an active screen or audio recording.</key>
+	<string>Bookmark the current take three seconds before the request in an active screen or audio recording.</string>
 	<key>Cancel</key>
 	<string>Cancel</string>
 	<key>Cancelling…</key>
@@ -108,8 +110,12 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Change…</string>
 	<key>Check Permissions…</key>
 	<string>Check Permissions…</string>
+	<key>Check Recording Inputs</key>
+	<string>Check Recording Inputs</string>
 	<key>Check for Updates…</key>
 	<string>Check for Updates…</string>
+	<key>Check recent microphone and system audio activity without starting a recording.</key>
+	<string>Check recent microphone and system audio activity without starting a recording.</string>
 	<key>Check the export folder and try the capture again.</key>
 	<string>Check the export folder and try the capture again.</string>
 	<key>Check the microphone permission and try again.</key>
@@ -308,14 +314,22 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Main Display</string>
 	<key>Manual Setup…</key>
 	<string>Manual Setup…</string>
+	<key>Mark a Keeper</key>
+	<string>Mark a Keeper</string>
 	<key>Microphone</key>
 	<string>Microphone</string>
 	<key>Microphone + System Audio</key>
 	<string>Microphone + System Audio</string>
 	<key>Microphone Only</key>
 	<string>Microphone Only</string>
+	<key>Microphone active</key>
+	<string>Microphone active</string>
 	<key>Microphone activity</key>
 	<string>Microphone activity</string>
+	<key>Microphone off</key>
+	<string>Microphone off</string>
+	<key>Microphone quiet</key>
+	<string>Microphone quiet</string>
 	<key>Microphone: not used</key>
 	<string>Microphone: not used</string>
 	<key>Mode</key>
@@ -586,6 +600,8 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Screen source</string>
 	<key>Screen start / stop</key>
 	<string>Screen start / stop</string>
+	<key>Screen, audio only, or microphone-only Quick Dictation.</key>
+	<string>Screen, audio only, or microphone-only Quick Dictation.</string>
 	<key>Screenshot capture failed</key>
 	<string>Screenshot capture failed</string>
 	<key>Screenshot copied, save failed</key>
@@ -652,8 +668,14 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Start Screen Recording</string>
 	<key>Start a recording using your saved Record settings.</key>
 	<string>Start a recording using your saved Record settings.</string>
+	<key>Start a screen recording in Record?</key>
+	<string>Start a screen recording in Record?</string>
+	<key>Start an audio recording in Record?</key>
+	<string>Start an audio recording in Record?</string>
 	<key>Start audio-only recording</key>
 	<string>Start audio-only recording</string>
+	<key>Start microphone dictation in Record?</key>
+	<string>Start microphone dictation in Record?</string>
 	<key>Start screen recording</key>
 	<string>Start screen recording</string>
 	<key>Startup &amp; support</key>
@@ -680,10 +702,16 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>System Default</string>
 	<key>System audio</key>
 	<string>System audio</string>
+	<key>System audio active</key>
+	<string>System audio active</string>
 	<key>System audio activity</key>
 	<string>System audio activity</string>
+	<key>System audio off</key>
+	<string>System audio off</string>
 	<key>System audio permission: checked when you start</key>
 	<string>System audio permission: checked when you start</string>
+	<key>System audio quiet</key>
+	<string>System audio quiet</string>
 	<key>Test Input</key>
 	<string>Test Input</string>
 	<key>Test Input listens for 10 seconds without saving. Audio sources stay in separate files.</key>

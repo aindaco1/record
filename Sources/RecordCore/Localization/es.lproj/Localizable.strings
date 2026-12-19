@@ -88,6 +88,8 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Antes del vocabulario</string>
 	<key>Before you start</key>
 	<string>Antes de empezar</string>
+	<key>Bookmark the current take three seconds before the request in an active screen or audio recording.</key>
+	<string>Marca la toma tres segundos antes de la solicitud en una grabación de pantalla o audio en curso.</string>
 	<key>Cancel</key>
 	<string>Cancelar</string>
 	<key>Cancelling…</key>
@@ -108,8 +110,12 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Cambiar…</string>
 	<key>Check Permissions…</key>
 	<string>Comprobar permisos…</string>
+	<key>Check Recording Inputs</key>
+	<string>Comprobar las entradas de grabación</string>
 	<key>Check for Updates…</key>
 	<string>Buscar actualizaciones…</string>
+	<key>Check recent microphone and system audio activity without starting a recording.</key>
+	<string>Comprueba la actividad reciente del micrófono y del audio del sistema sin iniciar una grabación.</string>
 	<key>Check the export folder and try the capture again.</key>
 	<string>Revisa la carpeta de destino y repite la captura.</string>
 	<key>Check the microphone permission and try again.</key>
@@ -308,14 +314,22 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Pantalla principal</string>
 	<key>Manual Setup…</key>
 	<string>Instalación manual…</string>
+	<key>Mark a Keeper</key>
+	<string>Marcar una buena toma</string>
 	<key>Microphone</key>
 	<string>Micrófono</string>
 	<key>Microphone + System Audio</key>
 	<string>Micrófono y audio del sistema</string>
 	<key>Microphone Only</key>
 	<string>Solo micrófono</string>
+	<key>Microphone active</key>
+	<string>Micrófono con señal</string>
 	<key>Microphone activity</key>
 	<string>Actividad del micrófono</string>
+	<key>Microphone off</key>
+	<string>Micrófono desactivado</string>
+	<key>Microphone quiet</key>
+	<string>Micrófono sin señal</string>
 	<key>Microphone: not used</key>
 	<string>Micrófono: no se usa</string>
 	<key>Mode</key>
@@ -586,6 +600,8 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Fuente de pantalla</string>
 	<key>Screen start / stop</key>
 	<string>Iniciar / detener pantalla</string>
+	<key>Screen, audio only, or microphone-only Quick Dictation.</key>
+	<string>Pantalla, solo audio o Dictado rápido solo con el micrófono.</string>
 	<key>Screenshot capture failed</key>
 	<string>No se pudo capturar la pantalla</string>
 	<key>Screenshot copied, save failed</key>
@@ -652,8 +668,14 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Grabar pantalla</string>
 	<key>Start a recording using your saved Record settings.</key>
 	<string>Inicia una grabación con los ajustes guardados en Record.</string>
+	<key>Start a screen recording in Record?</key>
+	<string>¿Iniciar una grabación de pantalla en Record?</string>
+	<key>Start an audio recording in Record?</key>
+	<string>¿Iniciar una grabación de audio en Record?</string>
 	<key>Start audio-only recording</key>
 	<string>Iniciar grabación de audio</string>
+	<key>Start microphone dictation in Record?</key>
+	<string>¿Iniciar el dictado con el micrófono en Record?</string>
 	<key>Start screen recording</key>
 	<string>Iniciar grabación de pantalla</string>
 	<key>Startup &amp; support</key>
@@ -680,10 +702,16 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Predeterminado del sistema</string>
 	<key>System audio</key>
 	<string>Audio del sistema</string>
+	<key>System audio active</key>
+	<string>Audio del sistema con señal</string>
 	<key>System audio activity</key>
 	<string>Actividad del audio del sistema</string>
+	<key>System audio off</key>
+	<string>Audio del sistema desactivado</string>
 	<key>System audio permission: checked when you start</key>
 	<string>Audio del sistema: permiso verificado al iniciar</string>
+	<key>System audio quiet</key>
+	<string>Audio del sistema sin señal</string>
 	<key>Test Input</key>
 	<string>Probar entrada</string>
 	<key>Test Input listens for 10 seconds without saving. Audio sources stay in separate files.</key>

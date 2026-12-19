@@ -4,6 +4,35 @@ import RecordCore
 import XCTest
 
 final class FinishedSessionExporterTests: XCTestCase {
+    #if SIRI_PREVIEW && os(macOS) && arch(arm64) && compiler(>=6.4) && canImport(AppIntents, _version: 301.2.12.2)
+        func testKeepersUsePlaybackTimeAndSurviveExport() throws {
+            let fixture = try makeFixture()
+            defer { try? FileManager.default.removeItem(at: fixture.root) }
+            try TakeMarkers.mark(in: fixture.source, elapsed: 1)
+            try TakeMarkers.mark(in: fixture.source, elapsed: 43)
+            let result = try FinishedSessionExporter.export(
+                sourceDirectory: fixture.source, to: fixture.destination,
+                preferredDirectoryName: "Take")
+            XCTAssertEqual(try TakeMarkers.read(in: result.directoryURL), [0, 40])
+            XCTAssertThrowsError(try TakeMarkers.mark(in: fixture.source, elapsed: .nan))
+            let file = fixture.source.appendingPathComponent(TakeMarkers.name)
+            try FileManager.default.removeItem(at: file)
+            try FileManager.default.createSymbolicLink(
+                at: file, withDestinationURL: result.directoryURL)
+            XCTAssertThrowsError(try TakeMarkers.mark(in: fixture.source, elapsed: 45))
+        }
+    #endif
+
+    func testRecoveryPreservesExistingBookmarksWithoutSiri() throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.root) }
+        try Data("[0,40]".utf8).write(to: fixture.source.appendingPathComponent(TakeMarkers.name))
+        let result = try FinishedSessionExporter.export(
+            sourceDirectory: fixture.source, to: fixture.destination,
+            preferredDirectoryName: "Recovered")
+        XCTAssertEqual(try TakeMarkers.read(in: result.directoryURL), [0, 40])
+    }
+
     func testExportCopiesWholeSessionAtomicallyAndNeverOverwrites() throws {
         let fixture = try makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.root) }

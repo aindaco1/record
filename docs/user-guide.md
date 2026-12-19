@@ -161,6 +161,17 @@ Status**. Start offers Screen, Audio only and Quick Dictation. Actions open Reco
 and use its saved settings; permission or source-selection setup may need your
 attention. Pause and Resume work with screen recordings.
 
+In the optional Apple silicon Siri developer preview on macOS 27.3 or later,
+Start Recording asks you to confirm the selected mode before requesting
+capture. Cancelling leaves recording stopped. The standard download keeps
+the existing Shortcuts behavior.
+
+While recording screen or audio, ask “Mark a keeper in Record.” It saves a
+bookmark three seconds back, clamped to the start of the take. Look for the
+list of playback times in `keepers-seconds.json` in the exported session.
+“Check my inputs in Record” reports whether each source is off, quiet or
+showing activity at that moment. It cannot judge sound quality.
+
 For the terminal, use the executable in your installed Record app:
 
 ```sh

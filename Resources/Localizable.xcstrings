@@ -697,6 +697,23 @@
         }
       }
     },
+    "Bookmark the current take three seconds before the request in an active screen or audio recording.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bookmark the current take three seconds before the request in an active screen or audio recording."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca la toma tres segundos antes de la solicitud en una grabación de pantalla o audio en curso."
+          }
+        }
+      }
+    },
     "Cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -867,6 +884,23 @@
         }
       }
     },
+    "Check Recording Inputs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check Recording Inputs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar las entradas de grabación"
+          }
+        }
+      }
+    },
     "Check for Updates…": {
       "extractionState": "manual",
       "localizations": {
@@ -880,6 +914,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buscar actualizaciones…"
+          }
+        }
+      }
+    },
+    "Check recent microphone and system audio activity without starting a recording.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check recent microphone and system audio activity without starting a recording."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba la actividad reciente del micrófono y del audio del sistema sin iniciar una grabación."
           }
         }
       }
@@ -2565,6 +2616,23 @@
         }
       }
     },
+    "Mark a Keeper": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark a Keeper"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar una buena toma"
+          }
+        }
+      }
+    },
     "Microphone": {
       "extractionState": "manual",
       "localizations": {
@@ -2616,6 +2684,23 @@
         }
       }
     },
+    "Microphone active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone active"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono con señal"
+          }
+        }
+      }
+    },
     "Microphone activity": {
       "extractionState": "manual",
       "localizations": {
@@ -2629,6 +2714,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actividad del micrófono"
+          }
+        }
+      }
+    },
+    "Microphone off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono desactivado"
+          }
+        }
+      }
+    },
+    "Microphone quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone quiet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono sin señal"
           }
         }
       }
@@ -4927,6 +5046,23 @@
         }
       }
     },
+    "Screen, audio only, or microphone-only Quick Dictation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen, audio only, or microphone-only Quick Dictation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla, solo audio o Dictado rápido solo con el micrófono."
+          }
+        }
+      }
+    },
     "Screenshot capture failed": {
       "extractionState": "manual",
       "localizations": {
@@ -5488,6 +5624,40 @@
         }
       }
     },
+    "Start a screen recording in Record?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a screen recording in Record?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Iniciar una grabación de pantalla en Record?"
+          }
+        }
+      }
+    },
+    "Start an audio recording in Record?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start an audio recording in Record?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Iniciar una grabación de audio en Record?"
+          }
+        }
+      }
+    },
     "Start audio-only recording": {
       "extractionState": "manual",
       "localizations": {
@@ -5501,6 +5671,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar grabación de audio"
+          }
+        }
+      }
+    },
+    "Start microphone dictation in Record?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start microphone dictation in Record?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Iniciar el dictado con el micrófono en Record?"
           }
         }
       }
@@ -5726,6 +5913,23 @@
         }
       }
     },
+    "System audio active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System audio active"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio del sistema con señal"
+          }
+        }
+      }
+    },
     "System audio activity": {
       "extractionState": "manual",
       "localizations": {
@@ -5743,6 +5947,23 @@
         }
       }
     },
+    "System audio off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System audio off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio del sistema desactivado"
+          }
+        }
+      }
+    },
     "System audio permission: checked when you start": {
       "extractionState": "manual",
       "localizations": {
@@ -5756,6 +5977,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Audio del sistema: permiso verificado al iniciar"
+          }
+        }
+      }
+    },
+    "System audio quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System audio quiet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio del sistema sin señal"
           }
         }
       }
