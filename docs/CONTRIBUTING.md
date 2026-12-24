@@ -1,7 +1,7 @@
 # Contributing
 
 Record targets macOS 15+ on Apple Silicon with Swift 6 and requires Xcode 27
-or newer for development. Authoritative hosted CI, CodeQL and releases select
+or newer for development. Hosted CI and releases select
 Xcode 27.0 build `27A266a` through `scripts/ci/select-stable-xcode.sh`. The
 shared validation gate uses Swift Build by default following the successful
 hosted default-engine trial. GitHub's `xcode-27` runner is still public preview;
@@ -10,6 +10,8 @@ the repository owner explicitly accepted that infrastructure risk on September
 See [ADR 0020](adr/0020-xcode-27-release-toolchain.md) and the
 [readiness record](testing/macos-27-readiness.md). The macOS 15 deployment
 target, Apple Silicon support and privacy/signing contracts are unchanged.
+Only [CodeQL](testing.md#codeql-coverage) uses a separate analysis toolchain.
+
 Keep the development checkout and its `.build` directory on local APFS outside
 an iCloud Drive or other File Provider synced folder. Xcode 27's Swift Build
 test-bundle signing can fail with “resource fork, Finder information, or similar

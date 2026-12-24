@@ -6,6 +6,10 @@ validation evidence live in the [developer documentation](docs/README.md#contrib
 
 ## [Unreleased]
 
+### Fixed
+
+- Restored Swift type resolution in CodeQL security scans. The app build and release toolchain are unchanged.
+
 ## [1.5.1] - 2026-10-20
 
 ### Changed
