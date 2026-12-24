@@ -33,8 +33,13 @@ def build(directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", choices=["mixed", "smoke", "4k30", "4k60"])
-    suite = parser.parse_args().suite
+    parser.add_argument("suite", choices=["mixed", "smoke", "minute", "4k30", "4k60"])
+    parser.add_argument("--controlled", action="store_true",
+                        help="Pace synthetic pixel buffers directly into the writer instead of live capture")
+    args = parser.parse_args()
+    suite = args.suite
+    if args.controlled and suite == "mixed":
+        parser.error("mixed requires real display capture")
     with tempfile.TemporaryDirectory(prefix="record-capture-") as tmp:
         probe = build(Path(tmp))
 
@@ -60,10 +65,19 @@ def main():
                     with tools.display(1280, 720, scale) as fixture:
                         run("mixed", fixture["native"]["displayID"], scale, timeout=45)
             else:
-                seconds = 10 if suite == "smoke" else 1800
+                seconds = {"smoke": 10, "minute": 60}.get(suite, 1800)
                 fps = 30 if suite == "4k30" else 60
+                failed = []
                 for pointer in ("visible", "highlighted"):
-                    run(fps, pointer, seconds, timeout=seconds + 120)
+                    try:
+                        run("controlled" if args.controlled else "live", fps, pointer, seconds,
+                            timeout=seconds + 120)
+                    except subprocess.CalledProcessError:
+                        failed.append(pointer)
+                        if seconds == 1800:
+                            break
+                if failed:
+                    sys.exit("Capture failed for " + ", ".join(failed))
 
 
 if __name__ == "__main__":

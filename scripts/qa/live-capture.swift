@@ -1,5 +1,6 @@
 import AVFoundation
 import AppKit
+import CoreImage
 import RecordCapture
 import RecordCore
 import RecordMedia
@@ -15,10 +16,11 @@ struct LiveCapture {
     static func main() async {
         do {
             NSApplication.shared.setActivationPolicy(.prohibited)
-            guard CGPreflightScreenCaptureAccess() else {
+            let args = Array(CommandLine.arguments.dropFirst())
+            let controlled = args.first == "controlled"
+            guard controlled || CGPreflightScreenCaptureAccess() else {
                 throw Failure("Existing Screen Recording access required")
             }
-            let args = Array(CommandLine.arguments.dropFirst())
             if args.count == 3, args[0] == "extend", let builtin = UInt32(args[1]),
                 let width = Int32(args[2])
             {
@@ -27,11 +29,21 @@ struct LiveCapture {
                 let scale = Double(args[2])
             {
                 try await mixedDisplay(id: id, scale: scale)
-            } else if args.count == 3, let rate = CaptureFrameRate(rawValue: Int(args[0]) ?? 0),
-                let pointer = CapturePointerStyle(rawValue: args[1]),
-                let seconds = Int(args[2]), [10, 1800].contains(seconds)
+            } else if args.count == 4, ["live", "controlled"].contains(args[0]),
+                let rate = CaptureFrameRate(rawValue: Int(args[1]) ?? 0),
+                let pointer = CapturePointerStyle(rawValue: args[2]),
+                let seconds = Int(args[3]), [10, 60, 1800].contains(seconds)
             {
-                try await movingWindow(rate: rate, pointer: pointer, seconds: seconds)
+                var config = CaptureConfiguration(
+                    source: .systemSelection(style: .window),
+                    outputSize: .init(width: 3840, height: 2160),
+                    frameRate: rate)
+                pointer.apply(to: &config)
+                if controlled {
+                    try await record(config, seconds: seconds, controlled: true)
+                } else {
+                    try await movingWindow(config, seconds: seconds)
+                }
             } else {
                 throw Failure("Run through scripts/qa/live-capture.py")
             }
@@ -89,18 +101,18 @@ struct LiveCapture {
         return window
     }
 
-    static func movingWindow(rate: CaptureFrameRate, pointer: CapturePointerStyle, seconds: Int)
-        async throws
-    {
+    static func movingWindow(_ configuration: CaptureConfiguration, seconds: Int) async throws {
         guard
             let screen = NSScreen.screens.first(where: {
-                $0.maximumFramesPerSecond >= rate.rawValue
+                $0.maximumFramesPerSecond >= configuration.frameRate.rawValue
             })
         else {
             throw Failure("A display supporting the requested frame rate is required")
         }
         let scale = screen.backingScaleFactor
-        let size = CGSize(width: 3840 / scale, height: 2160 / scale)
+        let size = CGSize(
+            width: CGFloat(configuration.outputSize.width) / scale,
+            height: CGFloat(configuration.outputSize.height) / scale)
         // Capture only our window ID, below the desktop, never the user's display.
         let window = pattern(
             on: screen, size: size,
@@ -111,10 +123,8 @@ struct LiveCapture {
         else {
             throw Failure("Could not create a native 4K fixture")
         }
-        var config = CaptureConfiguration(
-            source: .window(id: UInt32(window.windowNumber)),
-            outputSize: .init(width: 3840, height: 2160), frameRate: rate)
-        pointer.apply(to: &config)
+        var config = configuration
+        config.source = .window(id: UInt32(window.windowNumber))
         try await record(config, seconds: seconds)
     }
 
@@ -192,7 +202,7 @@ struct LiveCapture {
             if time < Double(seconds) { counts[Int(time) / 60] += sample.numSamples }
         }
         guard reader.status == .completed else { throw Failure("Incomplete movie") }
-        print("Frames written", counts.reduce(0, +), "minimum per interval", counts.min() ?? 0)
+        print("Frames written", counts.reduce(0, +), "per interval", counts)
         for (minute, count) in counts.enumerated() {
             let expected = fps * min(60, seconds - 60 * minute)
             guard count * 100 >= expected * 95 else {
@@ -203,7 +213,70 @@ struct LiveCapture {
         }
     }
 
-    static func record(_ configuration: CaptureConfiguration, seconds: Int) async throws {
+    static func report(_ sink: BoundedScreenCaptureSink, elapsed: Int) {
+        let stats = sink.snapshot()[.screen]
+        var usage = rusage()
+        getrusage(RUSAGE_SELF, &usage)
+        print(
+            "Seconds", elapsed, "written", stats.processed, "drops",
+            stats.droppedForBackpressure + stats.droppedByProcessor, "peak queue",
+            stats.highWatermark,
+            "peak RSS MiB", usage.ru_maxrss / 1_048_576)
+    }
+
+    // A separate, real-time load test for the bounded queue and hardware writer.
+    // It never fills gaps in a live capture or opens an SCStream.
+    static func feedPattern(
+        _ config: CaptureConfiguration, to sink: BoundedScreenCaptureSink, seconds: Int
+    ) async throws {
+        let stream = try ScreenCaptureStreamPlan(configuration: config).makeStreamConfiguration()
+        let context = CIContext()
+        let bounds = CGRect(x: 0, y: 0, width: stream.width, height: stream.height)
+        let images: [CVPixelBuffer] = try (0..<4).map { index in
+            var buffer: CVPixelBuffer?
+            let attributes =
+                [kCVPixelBufferIOSurfacePropertiesKey: [:] as NSDictionary] as CFDictionary
+            guard
+                CVPixelBufferCreate(
+                    nil, stream.width, stream.height, stream.pixelFormat,
+                    attributes, &buffer) == kCVReturnSuccess, let buffer
+            else {
+                throw Failure("Cannot allocate synthetic frame")
+            }
+            let stripe = CGRect(
+                x: CGFloat(index) * bounds.width / 4, y: 0,
+                width: bounds.width / 10, height: bounds.height)
+            let image = CIImage(color: .yellow).cropped(to: stripe)
+                .composited(over: CIImage(color: .blue).cropped(to: bounds))
+            context.render(image, to: buffer)
+            return buffer
+        }
+        let format = try CMVideoFormatDescription(imageBuffer: images[0])
+        let fps = config.frameRate.rawValue
+        let start = ContinuousClock.now
+        for frame in 0..<(seconds * fps) {
+            let pts = CMTime(value: Int64(frame), timescale: Int32(fps))
+            try await Task.sleep(
+                until: start + .seconds(pts.seconds), tolerance: .milliseconds(1),
+                clock: .continuous)
+            let timing = CMSampleTimingInfo(
+                duration: CMTime(value: 1, timescale: Int32(fps)),
+                presentationTimeStamp: pts, decodeTimeStamp: .invalid)
+            let sample = try CMSampleBuffer(
+                imageBuffer: images[frame % images.count],
+                formatDescription: format, sampleTiming: timing)
+            sink.consume(
+                .init(kind: .screen, timestamp: try .init(validating: pts), buffer: sample))
+            if (frame + 1).isMultiple(of: 60 * fps) { report(sink, elapsed: (frame + 1) / fps) }
+        }
+        guard sink.snapshot()[.screen].received == seconds * fps,
+            start.duration(to: .now) < .seconds(seconds + 1)
+        else { throw Failure("Controlled input missed its real-time deadline") }
+    }
+
+    static func record(
+        _ configuration: CaptureConfiguration, seconds: Int, controlled: Bool = false
+    ) async throws {
         var config = configuration
         config.audio = .init(includeSystemAudio: false, includeMicrophone: false)
         let url = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
@@ -214,25 +287,25 @@ struct LiveCapture {
             output: SegmentOutputSet(finalURLs: [.screen: url]))
         let limits = try MediaIngressConfiguration()
         let sink = BoundedScreenCaptureSink(configuration: limits, processor: writer)
-        let stream = try await ScreenCaptureKitStreamBuilder().prepare(
-            configuration: config, sink: sink)
         let fps = config.frameRate.rawValue
-        print("Starting", seconds, "seconds at", fps, "fps, highlights", config.highlightClicks)
-        try await stream.start()
-        let start = ContinuousClock.now
-        for elapsed in stride(from: min(seconds, 60), through: seconds, by: 60) {
-            try await Task.sleep(
-                until: start + .seconds(elapsed), tolerance: .milliseconds(5), clock: .continuous)
-            let stats = sink.snapshot()[.screen]
-            var usage = rusage()
-            getrusage(RUSAGE_SELF, &usage)
-            print(
-                "Seconds", elapsed, "written", stats.processed, "drops",
-                stats.droppedForBackpressure + stats.droppedByProcessor, "peak queue",
-                stats.highWatermark,
-                "peak RSS MiB", usage.ru_maxrss / 1_048_576)
+        print(
+            "Starting", controlled ? "controlled" : "live", seconds, "seconds at", fps,
+            "fps, highlights", config.highlightClicks)
+        if controlled {
+            try await feedPattern(config, to: sink, seconds: seconds)
+        } else {
+            let stream = try await ScreenCaptureKitStreamBuilder().prepare(
+                configuration: config, sink: sink)
+            try await stream.start()
+            let start = ContinuousClock.now
+            for elapsed in stride(from: min(seconds, 60), through: seconds, by: 60) {
+                try await Task.sleep(
+                    until: start + .seconds(elapsed), tolerance: .milliseconds(5),
+                    clock: .continuous)
+                report(sink, elapsed: elapsed)
+            }
+            try await stream.stop()
         }
-        try await stream.stop()
         try await sink.finish()
         let stats = sink.snapshot()[.screen]
         guard case .finalized = try await writer.finish() else {

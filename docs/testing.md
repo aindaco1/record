@@ -514,6 +514,8 @@ the local gate never start live capture.
 ```sh
 python3 scripts/qa/live-capture.py mixed
 python3 scripts/qa/live-capture.py smoke
+caffeinate -di python3 scripts/qa/live-capture.py minute
+caffeinate -di python3 scripts/qa/live-capture.py minute --controlled
 caffeinate -di python3 scripts/qa/live-capture.py 4k60
 caffeinate -di python3 scripts/qa/live-capture.py 4k30
 ```
@@ -524,19 +526,25 @@ caffeinate -di python3 scripts/qa/live-capture.py 4k30
   its mirrored built-in display for this session and checks restoration after
   each run. An 801 × 405 point crop should yield an 801 × 405 screenshot and
   800 × 404 movie at 1×, and 1602 × 810 for both at 2×.
-- **smoke** runs the 4K60 window path for ten seconds per pointer mode. Each
-  **4k60** or **4k30** command runs two 30-minute captures, first with a
-  visible pointer, then with native click highlights enabled. ScreenCaptureKit
-  captures only a moving test window behind the desktop. Keep the display
-  awake throughout. The driver stops on a failed check.
+- **smoke** and **minute** run the 4K60 window path for ten or sixty seconds
+  per pointer mode. **4k60** and **4k30** each run two 30-minute captures,
+  first with a visible pointer, then with native click highlights enabled.
+  ScreenCaptureKit captures only a moving test window behind the desktop.
+  Keep the display awake throughout. Long runs stop on the first failure.
+- Add **--controlled** to any window test to isolate the queue and writer.
+  It feeds synthetic 4K pixel buffers in real time using each mode's pixel
+  format. It bypasses ScreenCaptureKit and needs no Screen Recording access.
+  A passing controlled run cannot replace a live capture.
 - The probe uses Record's stream, bounded queue and hardware writer, decodes
   a frame, checks the pattern, movie dimensions and duration, and reports
   processed frames, drops, peak queue depth and peak resident memory. The
   sustained test counts encoded frames by presentation timestamp, ignoring
-  empty edit markers. It requires at least 95% of the requested frames each minute and
-  overall, at most 1% queue or writer drops, a drained queue within its existing
-  capacity and a duration within one second of the target. Review the reported
-  memory trend separately. A short run cannot satisfy the sustained gate.
+  empty edit markers. Each minute and the full run must reach 95% of target.
+  At 60 fps, hold the release if any live minute has fewer than 3,420 frames
+  (57 fps), even if the writer reports zero drops. Require at most 1% queue
+  or writer drops, a drained queue within its existing capacity and a duration
+  within one second of target. Review the reported memory trend separately.
+  A short run cannot satisfy the sustained gate.
 
 The probe requests neither microphone nor system audio. Temporary media stays
 local and is removed on exit. These checks leave physical display changes,
