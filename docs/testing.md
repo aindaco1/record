@@ -97,6 +97,15 @@ reject skipped or missing build/security jobs even when a workflow is green.
 Future pure tests will cover edit-operation serialization, click-event mapping,
 and out-of-process plugin capability denial.
 
+## CodeQL coverage
+
+The **Analyze Swift** job checks CodeQL's `ExtractedFiles` diagnostic against
+every tracked Swift path under `Sources/`. A successful build can still leave
+an entire module out of the database if the extractor crashes. Missing paths
+fail the job even when CodeQL reports no alerts. The expected list comes from
+Git so new production files are covered automatically. Test files and generated
+sources are outside this check.
+
 ## Help and diagnostics acceptance
 
 Automated cases cover the shared Swift/relay contract, rejected private/unknown
