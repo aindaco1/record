@@ -25,7 +25,10 @@ public struct Vocabulary: Codable, Equatable, Sendable {
     public func validate() throws {
         guard terms.count <= 200 else { throw ValidationError.tooManyTerms }
         var owners: [String: UUID] = [:]
-        guard Set(terms.map(\.id)).count == terms.count else { throw ValidationError.invalidTerm }
+        // A key path here crashes CodeQL's Swift extractor for the whole module.
+        guard Set(terms.map { $0.id }).count == terms.count else {
+            throw ValidationError.invalidTerm
+        }
         for term in terms {
             guard term.aliases.count <= 20 else { throw ValidationError.invalidTerm }
             for value in [term.preferred] + term.aliases {

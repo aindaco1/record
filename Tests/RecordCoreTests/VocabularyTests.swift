@@ -32,6 +32,14 @@ final class VocabularyTests: XCTestCase {
         XCTAssertEqual(result.changes[0].before, original.segments[0].text)
     }
 
+    func testRejectsDuplicateTermIDsWithDistinctSpellings() {
+        let first = Vocabulary.Term(preferred: "Alpine")
+        let second = Vocabulary.Term(id: first.id, preferred: "Summit")
+        XCTAssertThrowsError(try Vocabulary(terms: [first, second]).validate()) { error in
+            XCTAssertEqual(error as? Vocabulary.ValidationError, .invalidTerm)
+        }
+    }
+
     func testMatchingDoesNotCascadeAndLongestTermWins() throws {
         let vocabulary = Vocabulary(terms: [
             .init(preferred: "Alpine", aliases: ["alpha"]),

@@ -53,6 +53,7 @@ jobs:
           git diff --exit-code -- Package.resolved
 
       - name: Initialize CodeQL
+        id: init
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           languages: swift
@@ -66,6 +67,17 @@ jobs:
           --disable-automatic-resolution --disable-sandbox
 
       - name: Analyze
+        id: analyze
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           category: /language:swift
+
+      - name: Verify Swift extraction coverage
+        shell: bash
+        env:
+          CODEQL: ${{ steps.init.outputs.codeql-path }}
+          DATABASE: ${{ fromJSON(steps.analyze.outputs.db-locations).swift }}
+        run: |
+          "$CODEQL" bqrs decode --format=csv --entities=string --no-titles \
+            "$DATABASE/results/codeql/swift-queries/diagnostics/ExtractedFiles.bqrs" |
+            python3 scripts/ci/check-codeql-coverage.py
