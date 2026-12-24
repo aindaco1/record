@@ -76,6 +76,16 @@ public enum CaptureFrameRate: Int, Codable, CaseIterable, Sendable {
     case fps60 = 60
 }
 
+/// The pointer modes exposed in Settings cannot request clicks without a cursor.
+public enum CapturePointerStyle: String, CaseIterable, Sendable {
+    case hidden, visible, highlighted
+
+    public func apply(to configuration: inout CaptureConfiguration) {
+        configuration.showCursor = self != .hidden
+        configuration.highlightClicks = self == .highlighted
+    }
+}
+
 public struct CaptureAudioConfiguration: Codable, Equatable, Sendable {
     public var includeSystemAudio: Bool
     public var includeMicrophone: Bool

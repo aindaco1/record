@@ -20,6 +20,10 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>%@ · %ld/%ld complete</string>
 	<key>%ld percent</key>
 	<string>%ld percent</string>
+	<key>%ld × %ld px · Esc to cancel</key>
+	<string>%ld × %ld px · Esc to cancel</string>
+	<key>60 fps can increase file size and processing load. Click highlights become part of the video.</key>
+	<string>60 fps can increase file size and processing load. Click highlights become part of the video.</string>
 	<key>A default shortcut is assigned to recording. Change that recording shortcut first.</key>
 	<string>A default shortcut is assigned to recording. Change that recording shortcut first.</string>
 	<key>A shortcut must include at least one modifier key.</key>
@@ -62,6 +66,8 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Approve Record at Login</string>
 	<key>Area</key>
 	<string>Area</string>
+	<key>Area selection</key>
+	<string>Area selection</string>
 	<key>Audio</key>
 	<string>Audio</string>
 	<key>Audio only</key>
@@ -246,6 +252,8 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Help &amp; diagnostics</string>
 	<key>Help &amp; diagnostics…</key>
 	<string>Help &amp; diagnostics…</string>
+	<key>Hidden</key>
+	<string>Hidden</string>
 	<key>Hide Desktop items from capture</key>
 	<string>Hide Desktop items from capture</string>
 	<key>Hide menu bar, including the clock</key>
@@ -308,6 +316,8 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Main Display</string>
 	<key>Manual Setup…</key>
 	<string>Manual Setup…</string>
+	<key>Maximum frame rate</key>
+	<string>Maximum frame rate</string>
 	<key>Microphone</key>
 	<string>Microphone</string>
 	<key>Microphone + System Audio</key>
@@ -408,6 +418,8 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Play system audio</string>
 	<key>Play video</key>
 	<string>Play video</string>
+	<key>Pointer</key>
+	<string>Pointer</string>
 	<key>Preferred spelling</key>
 	<string>Preferred spelling</string>
 	<key>Preferred spellings apply automatically to every new transcript. Case and spacing variants match automatically; separate other aliases with semicolons. For existing sessions, use Apply Vocabulary in Sessions.</key>
@@ -632,8 +644,12 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Setup required</string>
 	<key>Shortcuts</key>
 	<string>Shortcuts</string>
+	<key>Show area dimensions while dragging</key>
+	<string>Show area dimensions while dragging</string>
 	<key>Show compact panel while recording</key>
 	<string>Show compact panel while recording</string>
+	<key>Shows the saved size in pixels for screen recordings and screenshots.</key>
+	<string>Shows the saved size in pixels for screen recordings and screenshots.</string>
 	<key>Some files couldn’t be imported</key>
 	<string>Some files couldn’t be imported</string>
 	<key>Spanish</key>
@@ -786,6 +802,10 @@ You can manage Record manually in System Settings → General → Login Items.</
 	<string>Verifying the download…</string>
 	<key>View submitted report</key>
 	<string>View submitted report</string>
+	<key>Visible</key>
+	<string>Visible</string>
+	<key>Visible with click highlights</key>
+	<string>Visible with click highlights</string>
 	<key>Vocabulary</key>
 	<string>Vocabulary</string>
 	<key>Vocabulary saved. New transcripts will use these spellings.</key>

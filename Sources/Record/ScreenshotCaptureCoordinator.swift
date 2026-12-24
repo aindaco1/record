@@ -148,7 +148,7 @@ final class ScreenshotCaptureCoordinator {
             )
             return try await adapter.captureSelection(selection, privacy: privacy)
         case .area:
-            let selection = try await regionSelector.selectRegion()
+            let selection = try await regionSelector.selectRegion(for: .screenshot)
             return try await adapter.captureRegion(
                 displayID: selection.displayID,
                 rect: selection.rect,

@@ -37,6 +37,10 @@ struct RegionSelectionGeometry {
     }
 }
 
+enum RegionSelectionPurpose {
+    case recording, screenshot
+}
+
 struct RegionSelection: Equatable, Sendable {
     let displayID: UInt32
     let rect: CaptureRect
@@ -54,10 +58,15 @@ final class RegionSelectionController {
         let pointPixelScale: Double
     }
 
+    private let preferences: ScreenCaptureSourcePreferences
     private var continuation: CheckedContinuation<RegionSelection, any Error>?
     private var panels: [NSPanel] = []
 
-    func selectRegion() async throws -> RegionSelection {
+    init(preferences: ScreenCaptureSourcePreferences) {
+        self.preferences = preferences
+    }
+
+    func selectRegion(for purpose: RegionSelectionPurpose) async throws -> RegionSelection {
         guard continuation == nil else { throw RegionSelectionError.alreadyPresenting }
         let displays = Self.displays()
         guard !displays.isEmpty else {
@@ -72,27 +81,16 @@ final class RegionSelectionController {
                     let view = RegionSelectionView(
                         frame: .init(origin: .zero, size: display.screen.frame.size)
                     )
-                    view.onComplete = { [weak self, weak view] result in
-                        guard let self, let view else { return }
-                        do {
-                            let rect = try result.get()
-                            let captureRect = try RegionSelectionGeometry.captureRect(
-                                from: rect,
-                                viewSize: view.bounds.size,
-                                contentSize: view.bounds.size
-                            )
-                            self.finish(
-                                .success(
-                                    .init(
-                                        displayID: display.id,
-                                        rect: captureRect,
-                                        pointPixelScale: display.pointPixelScale
-                                    )
-                                )
-                            )
-                        } catch {
-                            self.finish(.failure(error))
-                        }
+                    if preferences.showAreaDimensions {
+                        view.preview = (purpose, display.pointPixelScale)
+                    }
+                    view.onComplete = { [weak self] result in
+                        self?.finish(
+                            result.map { rect in
+                                RegionSelection(
+                                    displayID: display.id, rect: rect,
+                                    pointPixelScale: display.pointPixelScale)
+                            })
                     }
 
                     let panel = RegionSelectionPanel(
@@ -190,7 +188,8 @@ final class RegionSelectionPanel: NSPanel {
 
 @MainActor
 final class RegionSelectionView: NSView {
-    var onComplete: ((Result<CGRect, any Error>) -> Void)?
+    var onComplete: ((Result<CaptureRect, any Error>) -> Void)?
+    var preview: (purpose: RegionSelectionPurpose, pointPixelScale: Double)?
     private var anchor: CGPoint?
     private var selection: CGRect?
 
@@ -202,6 +201,25 @@ final class RegionSelectionView: NSView {
     override var mouseDownCanMoveWindow: Bool { false }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    private var captureRect: CaptureRect? {
+        guard let selection else { return nil }
+        return try? RegionSelectionGeometry.captureRect(
+            from: selection, viewSize: bounds.size, contentSize: bounds.size)
+    }
+
+    var selectionMessage: String {
+        guard let preview, let captureRect,
+            let native = try? ScreenshotPixelSize(
+                region: captureRect, pointPixelScale: preview.pointPixelScale)
+        else {
+            return L10n.text("Drag to select a capture area · Esc to cancel")
+        }
+        let video = preview.purpose == .recording ? native.videoOutputSize : nil
+        return L10n.format(
+            "%ld × %ld px · Esc to cancel", video?.width ?? native.width,
+            video?.height ?? native.height)
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         NSColor.black.withAlphaComponent(0.28).setFill()
@@ -216,17 +234,21 @@ final class RegionSelectionView: NSView {
             border.stroke()
         }
 
-        let message = L10n.text("Drag to select a capture area · Esc to cancel")
+        let message = selectionMessage
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 15, weight: .semibold),
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 15, weight: .semibold),
             .foregroundColor: NSColor.white,
-            .backgroundColor: NSColor.black.withAlphaComponent(0.65),
         ]
         let size = message.size(withAttributes: attributes)
-        message.draw(
-            at: CGPoint(x: bounds.midX - size.width / 2, y: bounds.maxY - size.height - 36),
-            withAttributes: attributes
-        )
+        let topInset = max(36, (window?.screen?.safeAreaInsets.top ?? 0) + 12)
+        let textRect = NSRect(
+            x: bounds.midX - size.width / 2, y: bounds.maxY - size.height - topInset,
+            width: size.width, height: size.height)
+        NSColor.black.withAlphaComponent(0.72).setFill()
+        NSBezierPath(
+            roundedRect: textRect.insetBy(dx: -12, dy: -6), xRadius: 8, yRadius: 8
+        ).fill()
+        message.draw(at: textRect.origin, withAttributes: attributes)
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -248,11 +270,11 @@ final class RegionSelectionView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard let selection, selection.width >= 16, selection.height >= 16 else {
+        guard let captureRect else {
             NSSound.beep()
             return
         }
-        onComplete?(.success(selection))
+        onComplete?(.success(captureRect))
     }
 
     override func keyDown(with event: NSEvent) {

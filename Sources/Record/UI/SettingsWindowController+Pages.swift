@@ -92,6 +92,22 @@ extension SettingsWindowController {
             screenSourcePopup.action = #selector(screenSourceChanged)
             stack.addArrangedSubview(
                 SettingsLayout.row(L10n.text("Screen source"), screenSourcePopup))
+            frameRatePopup.addItems(withTitles: CaptureFrameRate.allCases.map(\.displayName))
+            frameRatePopup.selectItem(withTitle: screenPreferences.frameRate.displayName)
+            frameRatePopup.target = self
+            frameRatePopup.action = #selector(frameRateChanged)
+            stack.addArrangedSubview(
+                SettingsLayout.row(L10n.text("Maximum frame rate"), frameRatePopup))
+            pointerPopup.addItems(withTitles: CapturePointerStyle.allCases.map(\.displayName))
+            pointerPopup.selectItem(withTitle: screenPreferences.pointer.displayName)
+            pointerPopup.target = self
+            pointerPopup.action = #selector(pointerChanged)
+            stack.addArrangedSubview(SettingsLayout.row(L10n.text("Pointer"), pointerPopup))
+            stack.addArrangedSubview(
+                SettingsLayout.note(
+                    L10n.text(
+                        "60 fps can increase file size and processing load. Click highlights become part of the video."
+                    )))
             sourcePopup.addItems(withTitles: RecordingAudioSource.allCases.map(\.title))
             sourcePopup.target = self
             sourcePopup.action = #selector(audioSourceChanged)
@@ -237,6 +253,16 @@ extension SettingsWindowController {
                         "Tokens: {date}, {time}, {color}, {adjective}, {animal}, {country}, {name}, {starWars}, {clipboard}. The example uses placeholder clipboard text; actual clipboard content is read only for recording names that request it."
                     )
                 ))
+            stack.addArrangedSubview(SettingsLayout.heading(L10n.text("Area selection")))
+            areaDimensionsCheckbox.state = screenPreferences.showAreaDimensions ? .on : .off
+            areaDimensionsCheckbox.target = self
+            areaDimensionsCheckbox.action = #selector(areaDimensionsChanged)
+            stack.addArrangedSubview(areaDimensionsCheckbox)
+            stack.addArrangedSubview(
+                SettingsLayout.note(
+                    L10n.text(
+                        "Shows the saved size in pixels for screen recordings and screenshots."
+                    )))
             stack.addArrangedSubview(SettingsLayout.heading(L10n.text("Capture privacy")))
             configurePrivacyCheckbox(
                 hideNotificationsCheckbox, feature: .notifications,

@@ -49,6 +49,20 @@ public struct ScreenshotPixelSize: Equatable, Sendable {
     public let width: Int
     public let height: Int
 
+    public init(region: CaptureRect, pointPixelScale: Double) throws {
+        guard pointPixelScale.isFinite, pointPixelScale > 0,
+            let width = Int(exactly: (region.width * pointPixelScale).rounded(.up)),
+            let height = Int(exactly: (region.height * pointPixelScale).rounded(.up))
+        else {
+            throw ScreenshotCaptureContractError.invalidPixelSize
+        }
+        try self.init(width: width, height: height)
+    }
+
+    public var videoOutputSize: CaptureOutputSize? {
+        .boundedForCapture(pixelWidth: width, pixelHeight: height)
+    }
+
     public init(width: Int, height: Int) throws {
         guard width > 0, height > 0 else {
             throw ScreenshotCaptureContractError.invalidPixelSize

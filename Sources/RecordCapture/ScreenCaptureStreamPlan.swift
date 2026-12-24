@@ -58,14 +58,19 @@ public struct ScreenCaptureStreamPlan: Equatable, Sendable {
         }
     }
 
+    var frameInterval: CMTime {
+        CMTime(value: 1, timescale: CMTimeScale(framesPerSecond))
+    }
+
+    // A second throttle at 60 Hz can skip real updates on variable-refresh displays.
+    // At 60 fps the output router alone limits delivery, using the source timestamps.
+    var usesNativeRefresh: Bool { framesPerSecond == CaptureFrameRate.fps60.rawValue }
+
     public func makeStreamConfiguration() -> SCStreamConfiguration {
         let configuration = SCStreamConfiguration()
         configuration.width = width
         configuration.height = height
-        configuration.minimumFrameInterval = CMTime(
-            value: 1,
-            timescale: CMTimeScale(framesPerSecond)
-        )
+        configuration.minimumFrameInterval = usesNativeRefresh ? .zero : frameInterval
         configuration.queueDepth = queueDepth
         configuration.scalesToFit = true
         configuration.preservesAspectRatio = true

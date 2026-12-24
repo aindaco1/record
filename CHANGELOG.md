@@ -6,6 +6,13 @@ validation evidence live in the [developer documentation](docs/README.md#contrib
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-24
+
+### Added
+
+- Screen recordings can use a maximum of 30 or 60 fps. Choose a hidden pointer, a visible pointer, or a visible pointer with click highlights. The defaults remain 30 fps and a visible pointer without highlights.
+- Dragging a recording region or screenshot area shows the saved dimensions in pixels. Turn this off for both in Settings → General → Area selection.
+
 ### Fixed
 
 - Restored Swift type resolution in CodeQL security scans. The app build and release toolchain are unchanged.
@@ -241,6 +248,9 @@ validation evidence live in the [developer documentation](docs/README.md#contrib
 - Signed updates, optional Open at Login, and a notarized installer.
 - Local storage and processing without accounts, analytics, or media uploads.
 
+[Unreleased]: https://github.com/aindaco1/record/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/aindaco1/record/compare/v1.5.1...v1.6.0
+[1.5.1]: https://github.com/aindaco1/record/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/aindaco1/record/compare/v1.4.7...v1.5.0
 [1.4.7]: https://github.com/aindaco1/record/compare/v1.4.6...v1.4.7
 [1.4.6]: https://github.com/aindaco1/record/compare/v1.4.5...v1.4.6

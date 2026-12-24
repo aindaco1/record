@@ -20,7 +20,10 @@ global shortcuts, full keyboard/VoiceOver coverage, and recorded-frame exclusion
 of the compact panel. Keep these separate from completed automated, built-in
 audio, model-installation, and updater checks.
 
-First-class frame-rate selection remains planned. Shipped capture uses 30 fps.
+[Record 1.6.0](../releases/1.6.0.md) adds frame-rate and pointer controls plus
+live area dimensions. The [live capture tests](../testing.md#live-capture-tests)
+exercise synthetic content. Physical display and signed-app checks remain
+tracked in [issue #6](https://github.com/aindaco1/record/issues/6).
 
 ## Parked ideas
 
@@ -31,7 +34,7 @@ umbrella issues until a real use case justifies the complexity.
 - Non-destructive trim, crop, mask, and annotation operations.
 - Export presets with transparent format and quality tradeoffs.
 - A capability-limited, out-of-process extension protocol.
-- Optional cursor-click visualization and per-source volume controls.
+- Per-source volume controls.
 - Optional first-party Whisper/translation if MacWhisper stops meeting the need.
 - An opt-in local browser speaker-metadata bridge.
 - Offline speaker labeling and speaker-count constraints, when a concrete use

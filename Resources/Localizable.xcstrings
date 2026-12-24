@@ -120,6 +120,40 @@
         }
       }
     },
+    "%ld × %ld px · Esc to cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld × %ld px · Esc to cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld × %ld px · Esc para cancelar"
+          }
+        }
+      }
+    },
+    "60 fps can increase file size and processing load. Click highlights become part of the video.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "60 fps can increase file size and processing load. Click highlights become part of the video."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grabar a 60 fps puede aumentar el tamaño del archivo y la carga de procesamiento. Los clics resaltados quedan grabados en el video."
+          }
+        }
+      }
+    },
     "A default shortcut is assigned to recording. Change that recording shortcut first.": {
       "extractionState": "manual",
       "localizations": {
@@ -473,6 +507,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Área"
+          }
+        }
+      }
+    },
+    "Area selection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area selection"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selección de área"
           }
         }
       }
@@ -2040,6 +2091,23 @@
         }
       }
     },
+    "Hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oculto"
+          }
+        }
+      }
+    },
     "Hide Desktop items from capture": {
       "extractionState": "manual",
       "localizations": {
@@ -2561,6 +2629,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Instalación manual…"
+          }
+        }
+      }
+    },
+    "Maximum frame rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum frame rate"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia máxima de fotogramas"
           }
         }
       }
@@ -3411,6 +3496,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reproducir video"
+          }
+        }
+      }
+    },
+    "Pointer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntero"
           }
         }
       }
@@ -5318,6 +5420,23 @@
         }
       }
     },
+    "Show area dimensions while dragging": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show area dimensions while dragging"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar las dimensiones del área al arrastrar"
+          }
+        }
+      }
+    },
     "Show compact panel while recording": {
       "extractionState": "manual",
       "localizations": {
@@ -5331,6 +5450,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar panel compacto al grabar"
+          }
+        }
+      }
+    },
+    "Shows the saved size in pixels for screen recordings and screenshots.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the saved size in pixels for screen recordings and screenshots."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra las dimensiones en píxeles que tendrán las grabaciones y capturas de pantalla."
           }
         }
       }
@@ -6621,6 +6757,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver informe enviado"
+          }
+        }
+      }
+    },
+    "Visible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible"
+          }
+        }
+      }
+    },
+    "Visible with click highlights": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible with click highlights"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible con clics resaltados"
           }
         }
       }

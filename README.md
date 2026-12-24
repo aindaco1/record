@@ -36,7 +36,8 @@ Record has no Dock icon. Open it from the camera in the menu bar.
 
 1. Open **Settings… → General** and choose a save folder with **Change…**.
 2. In **Recording**, choose screen or audio-only mode, select your audio sources
-   and microphone, and use **Test Input** before starting.
+   and microphone, and use **Test Input** before starting. For screen video,
+   choose a maximum of 30 or 60 fps and whether to show the pointer or highlight clicks.
 3. In **Transcription**, set up the local model and add any preferred spellings.
    Recording works before model setup; transcription waits until it is ready.
 4. Open **Sessions** to review recordings, copy transcripts, retry unfinished
@@ -82,7 +83,7 @@ security, testing, releases, and historical records. Useful starting points:
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/project/roadmap.md)
 - [Changelog](CHANGELOG.md)
-- [Record 1.5.1 release notes](docs/releases/1.5.1.md)
+- [Record 1.6.0 release notes](docs/releases/1.6.0.md)
 
 ## Provenance and license
 

@@ -20,6 +20,10 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>%@ · %ld/%ld completas</string>
 	<key>%ld percent</key>
 	<string>%ld por ciento</string>
+	<key>%ld × %ld px · Esc to cancel</key>
+	<string>%ld × %ld px · Esc para cancelar</string>
+	<key>60 fps can increase file size and processing load. Click highlights become part of the video.</key>
+	<string>Grabar a 60 fps puede aumentar el tamaño del archivo y la carga de procesamiento. Los clics resaltados quedan grabados en el video.</string>
 	<key>A default shortcut is assigned to recording. Change that recording shortcut first.</key>
 	<string>Un atajo predeterminado está asignado a grabación. Cámbialo antes de restablecer los atajos.</string>
 	<key>A shortcut must include at least one modifier key.</key>
@@ -62,6 +66,8 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Autorizar Record al iniciar sesión</string>
 	<key>Area</key>
 	<string>Área</string>
+	<key>Area selection</key>
+	<string>Selección de área</string>
 	<key>Audio</key>
 	<string>Audio</string>
 	<key>Audio only</key>
@@ -246,6 +252,8 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Ayuda y diagnóstico</string>
 	<key>Help &amp; diagnostics…</key>
 	<string>Ayuda y diagnóstico…</string>
+	<key>Hidden</key>
+	<string>Oculto</string>
 	<key>Hide Desktop items from capture</key>
 	<string>Ocultar elementos del escritorio en las capturas</string>
 	<key>Hide menu bar, including the clock</key>
@@ -308,6 +316,8 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Pantalla principal</string>
 	<key>Manual Setup…</key>
 	<string>Instalación manual…</string>
+	<key>Maximum frame rate</key>
+	<string>Frecuencia máxima de fotogramas</string>
 	<key>Microphone</key>
 	<string>Micrófono</string>
 	<key>Microphone + System Audio</key>
@@ -408,6 +418,8 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Reproducir audio del sistema</string>
 	<key>Play video</key>
 	<string>Reproducir video</string>
+	<key>Pointer</key>
+	<string>Puntero</string>
 	<key>Preferred spelling</key>
 	<string>Escritura preferida</string>
 	<key>Preferred spellings apply automatically to every new transcript. Case and spacing variants match automatically; separate other aliases with semicolons. For existing sessions, use Apply Vocabulary in Sessions.</key>
@@ -632,8 +644,12 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Requiere instalación</string>
 	<key>Shortcuts</key>
 	<string>Atajos</string>
+	<key>Show area dimensions while dragging</key>
+	<string>Mostrar las dimensiones del área al arrastrar</string>
 	<key>Show compact panel while recording</key>
 	<string>Mostrar panel compacto al grabar</string>
+	<key>Shows the saved size in pixels for screen recordings and screenshots.</key>
+	<string>Muestra las dimensiones en píxeles que tendrán las grabaciones y capturas de pantalla.</string>
 	<key>Some files couldn’t be imported</key>
 	<string>No se pudieron importar algunos archivos</string>
 	<key>Spanish</key>
@@ -786,6 +802,10 @@ Puedes configurar Record en Configuración del Sistema → General → Ítems de
 	<string>Verificando la descarga…</string>
 	<key>View submitted report</key>
 	<string>Ver informe enviado</string>
+	<key>Visible</key>
+	<string>Visible</string>
+	<key>Visible with click highlights</key>
+	<string>Visible con clics resaltados</string>
 	<key>Vocabulary</key>
 	<string>Vocabulario</string>
 	<key>Vocabulary saved. New transcripts will use these spellings.</key>

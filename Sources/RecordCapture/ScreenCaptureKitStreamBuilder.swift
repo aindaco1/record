@@ -75,7 +75,7 @@ public struct ScreenCaptureKitStreamBuilder: Sendable {
             configuration: configuration,
             queueDepth: queueDepth
         )
-        let router = ScreenCaptureOutputRouter(sink: sink) { failure in
+        let router = ScreenCaptureOutputRouter(plan: plan, sink: sink) { failure in
             onEvent(.failed(failure))
         }
         let delegate = ScreenCaptureStreamDelegate(onEvent: onEvent)
@@ -195,13 +195,15 @@ private final class ScreenCaptureOutputRouter: NSObject, SCStreamOutput,
     private let sink: any ScreenCaptureSampleSink
     private let onFailure: @Sendable (CaptureFailure) -> Void
     private let lock = NSLock()
-    private var tracker = ScreenCaptureTimestampTracker()
+    private var tracker: ScreenCaptureTimestampTracker
     private var hasReportedFailure = false
 
     init(
+        plan: ScreenCaptureStreamPlan,
         sink: any ScreenCaptureSampleSink,
         onFailure: @escaping @Sendable (CaptureFailure) -> Void
     ) {
+        tracker = ScreenCaptureTimestampTracker(plan: plan)
         self.sink = sink
         self.onFailure = onFailure
     }
@@ -219,10 +221,12 @@ private final class ScreenCaptureOutputRouter: NSObject, SCStreamOutput,
         }
 
         do {
-            let timestamp = try observe(
-                CMSampleBufferGetPresentationTimeStamp(sampleBuffer),
-                kind: kind
-            )
+            guard
+                let timestamp = try timestampForDelivery(
+                    CMSampleBufferGetPresentationTimeStamp(sampleBuffer),
+                    kind: kind
+                )
+            else { return }
             sink.consume(
                 ScreenCaptureSample(
                     kind: kind,
@@ -235,13 +239,13 @@ private final class ScreenCaptureOutputRouter: NSObject, SCStreamOutput,
         }
     }
 
-    private func observe(
+    private func timestampForDelivery(
         _ time: CMTime,
         kind: ScreenCaptureSampleKind
-    ) throws -> ScreenCaptureTimestamp {
+    ) throws -> ScreenCaptureTimestamp? {
         lock.lock()
         defer { lock.unlock() }
-        return try tracker.observe(time, kind: kind)
+        return try tracker.timestampForDelivery(time, kind: kind)
     }
 
     private func reportTimestampFailureOnce() {

@@ -196,7 +196,8 @@ final class AppController {
     private let recordingNamePreferences = RecordingNamePreferences()
     private let screenCaptureSourcePreferences = ScreenCaptureSourcePreferences()
     private let systemScreenCapturePicker = SystemScreenCapturePicker()
-    private let regionSelectionController = RegionSelectionController()
+    private lazy var regionSelectionController = RegionSelectionController(
+        preferences: screenCaptureSourcePreferences)
     private let screenshotPreferences: ScreenshotPreferences
     private let screenshotShortcutRegistrar = GlobalScreenshotShortcutRegistrar()
     private lazy var screenshotCaptureCoordinator = ScreenshotCaptureCoordinator(
@@ -204,7 +205,8 @@ final class AppController {
         regionSelector: regionSelectionController
     )
     private lazy var settingsController = SettingsWindowController(
-        screenshotPreferences: screenshotPreferences, sessions: recentSessions
+        screenshotPreferences: screenshotPreferences, sessions: recentSessions,
+        screenPreferences: screenCaptureSourcePreferences
     )
     private var exportDirectoryLease: ExportDirectoryLease?
     private var activeRecording: ActiveRecording?
@@ -1012,6 +1014,7 @@ final class AppController {
             var newSession: VideoRecordingSession?
             do {
                 var prepared = try await self.prepareVideoCaptureSource()
+                self.screenCaptureSourcePreferences.applyVideoOptions(to: &prepared.configuration)
                 prepared.configuration.audio = self.recordingAudio
                 guard self.selectedMicrophoneIsAvailable else {
                     throw AudioInputDevices.InputError.unavailable
@@ -1076,7 +1079,7 @@ final class AppController {
             )
             return (try selection.configuration(privacy: privacy), selection)
         case .region:
-            let region = try await regionSelectionController.selectRegion()
+            let region = try await regionSelectionController.selectRegion(for: .recording)
             return (
                 try VideoCaptureProfile.regionConfiguration(
                     selection: region,
