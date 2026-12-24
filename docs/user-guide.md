@@ -79,10 +79,31 @@ Choose **Settings… → Shortcuts → Restore Screenshot Defaults** to adopt th
 shortcut explicitly. Full Display and Window/Application defaults remain
 Command-Shift-1 and Command-Shift-2.
 
+### Area dimensions for screenshots and recordings
+
+When you drag with **Capture Area…** or **Custom Region…**, the top of the
+screen shows the width and height of the file in pixels. Screenshots keep
+native resolution. Video uses even dimensions and fits within 4096 × 2160.
+For example, a 5120 × 2880 pixel selection produces a screenshot at that size
+and a 3840 × 2160 video. Release to accept or press Escape to cancel.
+
+**Settings… → General → Area selection → Show area dimensions while dragging**
+is on by default. Turn it off to hide the readout for both kinds of capture.
+The selection and saved dimensions stay the same.
+
 ## Screen and audio recording
 
 Use **Settings… → Recording → Screen source** or the menu to select a display, window, application, or
 custom region for screen recording. The main display is the default.
+
+Choose these options in **Settings… → Recording** before starting a screen recording.
+
+- **Maximum frame rate** defaults to **30 fps**. Choose **60 fps** for smoother
+  motion. It can increase processing load and file size. A still screen may
+  produce fewer frames.
+- **Pointer** defaults to **Visible**. Choose **Hidden** to omit the pointer or
+  **Visible with click highlights** to draw a ring around clicks. The highlights
+  are part of the saved video. Screenshots always exclude the pointer.
 
 Application choices remain restricted to the selected application, including
 when macOS describes that choice as display-bound. On macOS 15.0–15.1, Record

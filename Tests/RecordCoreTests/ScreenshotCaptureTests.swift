@@ -12,11 +12,21 @@ final class ScreenshotCaptureTests: XCTestCase {
     }
 
     func testStillPixelSizePreservesNativeFiveKDimensions() throws {
-        XCTAssertEqual(
-            try ScreenshotPixelSize(width: 5_120, height: 2_880),
-            try ScreenshotPixelSize(width: 5_120, height: 2_880)
-        )
+        let region = CaptureRect(x: 0, y: 0, width: 2560, height: 1440)
+        let native = try ScreenshotPixelSize(region: region, pointPixelScale: 2)
+        XCTAssertEqual(native, try ScreenshotPixelSize(width: 5120, height: 2880))
+        XCTAssertEqual(native.videoOutputSize, .init(width: 3840, height: 2160))
         XCTAssertThrowsError(try ScreenshotPixelSize(width: 0, height: 1))
+    }
+
+    func testRegionRoundsUpFractionalPixelsAndRejectsInvalidScales() throws {
+        let region = CaptureRect(x: 6, y: 8, width: 100.25, height: 100.75)
+        let native = try ScreenshotPixelSize(region: region, pointPixelScale: 2)
+        XCTAssertEqual(native, try ScreenshotPixelSize(width: 201, height: 202))
+        XCTAssertEqual(native.videoOutputSize, .init(width: 200, height: 202))
+        for scale in [0, -1, Double.nan, .infinity, .greatestFiniteMagnitude] {
+            XCTAssertThrowsError(try ScreenshotPixelSize(region: region, pointPixelScale: scale))
+        }
     }
 
     func testOnlyAreaDefaultChangesToAvoidApplesScreenshotShortcut() {

@@ -1,5 +1,6 @@
 import AppKit
 @testable import Record
+import RecordCore
 import XCTest
 
 final class RegionSelectionGeometryTests: XCTestCase {
@@ -70,6 +71,67 @@ final class RegionSelectionGeometryTests: XCTestCase {
         XCTAssertFalse(panel.hidesOnDeactivate)
         XCTAssertFalse(panel.ignoresMouseEvents)
         XCTAssertFalse(panel.isMovableByWindowBackground)
+    }
+
+    @MainActor
+    private func mouse(_ type: NSEvent.EventType, x: CGFloat, y: CGFloat) throws -> NSEvent {
+        try XCTUnwrap(
+            NSEvent.mouseEvent(
+                with: type, location: .init(x: x, y: y), modifierFlags: [], timestamp: 0,
+                windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+    }
+
+    @MainActor
+    func testEscapeCancelsBothPreviewsDuringAValidDrag() throws {
+        let escape = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: 0, context: nil, characters: "\u{1b}",
+                charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53))
+        for purpose in [RegionSelectionPurpose.recording, .screenshot] {
+            let view = RegionSelectionView(frame: .init(x: 0, y: 0, width: 640, height: 480))
+            view.preview = (purpose, 2)
+            var result: Result<CaptureRect, any Error>?
+            view.onComplete = { result = $0 }
+            view.mouseDown(with: try mouse(.leftMouseDown, x: 10, y: 10))
+            view.mouseDragged(with: try mouse(.leftMouseDragged, x: 26, y: 26))
+            XCTAssertEqual(
+                view.selectionMessage, L10n.format("%ld × %ld px · Esc to cancel", 32, 32))
+            XCTAssertNil(result)
+            view.keyDown(with: escape)
+            guard case .failure(RegionSelectionError.cancelled) = result else {
+                return XCTFail("Escape must cancel without submitting the selected area")
+            }
+        }
+    }
+
+    @MainActor
+    func testLiveDimensionsFollowTheDragAndMatchTheSelectedOutput() throws {
+        let view = RegionSelectionView(frame: .init(x: 0, y: 0, width: 2560, height: 1440))
+        let instructions = L10n.text("Drag to select a capture area · Esc to cancel")
+        let dimensions = "%ld × %ld px · Esc to cancel"
+        var submitted: CaptureRect?
+        view.onComplete = { submitted = try? $0.get() }
+        view.preview = (.screenshot, 1)
+        view.mouseDown(with: try mouse(.leftMouseDown, x: 2560, y: 1440))
+        view.mouseDragged(with: try mouse(.leftMouseDragged, x: 2550, y: 1430))
+        XCTAssertEqual(view.selectionMessage, instructions)
+
+        view.mouseDragged(with: try mouse(.leftMouseDragged, x: 1759, y: 1039))
+        XCTAssertEqual(view.selectionMessage, L10n.format(dimensions, 801, 401))
+        view.preview = (.recording, 1)
+        XCTAssertEqual(view.selectionMessage, L10n.format(dimensions, 800, 400))
+
+        view.preview = (.recording, 2)
+        view.mouseDragged(with: try mouse(.leftMouseDragged, x: -12, y: -8))
+        XCTAssertEqual(view.selectionMessage, L10n.format(dimensions, 3840, 2160))
+        view.preview = (.screenshot, 2)
+        XCTAssertEqual(view.selectionMessage, L10n.format(dimensions, 5120, 2880))
+        view.preview = nil
+        XCTAssertEqual(view.selectionMessage, instructions)
+        XCTAssertNil(submitted)
+        view.mouseUp(with: try mouse(.leftMouseUp, x: -12, y: -8))
+        XCTAssertEqual(submitted, CaptureRect(x: 0, y: 0, width: 2560, height: 1440))
     }
 
     @MainActor

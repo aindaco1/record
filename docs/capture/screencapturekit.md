@@ -61,6 +61,9 @@ flowchart LR
   the display where the user drags becomes the source of display-local geometry. Area
   screenshots reuse the overlay, but it orders out before the separate
   one-shot capture. The overlay itself never takes or stores a screenshot.
+  Both paths use the display scale to round the selected area up to native
+  pixels. The optional readout uses that size for stills and the writer's
+  bounded even size for video. One local preference enables both by default.
 - Picker-selected displays are resolved again immediately before capture so
   the existing notification, menu-bar, desktop-item, and own-app exclusion
   policy remains the one canonical display-filter implementation.
@@ -120,7 +123,10 @@ failure event rather than repeated logs containing private source details.
   screenshot selection/capture may be active at once; it may otherwise run
   during an active recording.
 - Settings exposes audio-source and microphone selection, input testing, and
-  activity indicators. Sixty-fps controls remain follow-up work.
+  activity indicators. Screen recordings use a maximum of 30 fps by default
+  or 60 fps, with the same rate passed to the stream and encoder. The pointer
+  defaults to visible. Users can hide it or enable native click highlights
+  with the pointer visible. Record collects no click events or coordinates.
 - Camera capture/compositing remains a separate follow-up slice.
 - Hardware/TCC validation is intentionally not part of ordinary CI. It must
   use synthetic, non-sensitive content on the dedicated matrix in

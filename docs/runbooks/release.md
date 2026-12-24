@@ -38,7 +38,7 @@ release gates below.
 
 1. Run `./scripts/ci/local-gate.sh` on the exact candidate commit.
 2. Complete every implemented manual smoke case in `docs/testing.md`; mark only
-   explicitly future camera, editor, 60-fps, and extension-host rows not
+   explicitly future camera, editor, and extension-host rows not
    applicable.
 3. Add `docs/releases/MAJOR.MINOR.PATCH.md` and finalize `CHANGELOG.md`.
 4. Merge the candidate to `main` and wait for full hosted CI and CodeQL on the

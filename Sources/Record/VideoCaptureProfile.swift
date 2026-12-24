@@ -39,11 +39,7 @@ enum VideoCaptureProfile {
         }
         let configuration = CaptureConfiguration(
             source: .display(id: displayID),
-            outputSize: size,
-            frameRate: .fps30,
-            showCursor: true,
-            highlightClicks: false,
-            audio: .init(includeSystemAudio: true, includeMicrophone: true)
+            outputSize: size
         )
         try configuration.validate()
         return configuration
@@ -54,30 +50,15 @@ enum VideoCaptureProfile {
         privacy: CapturePrivacyConfiguration
     ) throws -> CaptureConfiguration {
         guard selection.displayID > 0,
-            selection.pointPixelScale.isFinite,
-            selection.pointPixelScale > 0
-        else {
-            throw ProfileError.displayUnavailable
-        }
-        guard
-            let size = CaptureOutputSize.boundedForCapture(
-                pixelWidth: Int(
-                    (selection.rect.width * selection.pointPixelScale).rounded(.up)
-                ),
-                pixelHeight: Int(
-                    (selection.rect.height * selection.pointPixelScale).rounded(.up)
-                )
-            )
+            let native = try? ScreenshotPixelSize(
+                region: selection.rect, pointPixelScale: selection.pointPixelScale),
+            let size = native.videoOutputSize
         else {
             throw ProfileError.displayUnavailable
         }
         let configuration = CaptureConfiguration(
             source: .region(displayID: selection.displayID, rect: selection.rect),
             outputSize: size,
-            frameRate: .fps30,
-            showCursor: true,
-            highlightClicks: false,
-            audio: .init(includeSystemAudio: true, includeMicrophone: true),
             privacy: privacy
         )
         try configuration.validate()

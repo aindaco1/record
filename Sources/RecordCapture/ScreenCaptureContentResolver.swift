@@ -97,10 +97,7 @@ enum ScreenCaptureContentResolver {
                     rect: region
                 )
             }
-            pixelSize = try ScreenshotPixelSize(
-                width: Int((region.width * pointPixelScale).rounded(.up)),
-                height: Int((region.height * pointPixelScale).rounded(.up))
-            )
+            pixelSize = try ScreenshotPixelSize(region: region, pointPixelScale: pointPixelScale)
         } else {
             pixelSize = try ScreenshotPixelSize(width: display.width, height: display.height)
         }

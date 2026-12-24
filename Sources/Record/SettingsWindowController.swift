@@ -85,7 +85,13 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     let recordingMode = NSSegmentedControl(
         labels: [L10n.text("Screen"), L10n.text("Audio only")], trackingMode: .selectOne,
         target: nil, action: nil)
+    let screenPreferences: ScreenCaptureSourcePreferences
     let screenSourcePopup = NSPopUpButton()
+    let frameRatePopup = NSPopUpButton()
+    let pointerPopup = NSPopUpButton()
+    let areaDimensionsCheckbox = NSButton(
+        checkboxWithTitle: L10n.text("Show area dimensions while dragging"), target: nil,
+        action: nil)
     let readinessLabel = NSTextField(wrappingLabelWithString: "")
     let checkPermissionsButton = NSButton(
         title: L10n.text("Check Permissions…"), target: nil, action: nil)
@@ -175,11 +181,13 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     init(
         screenshotPreferences: ScreenshotPreferences,
         sessions: RecentSessionsViewController = RecentSessionsViewController(),
-        audioPreferences: RecordingAudioPreferences = .init()
+        audioPreferences: RecordingAudioPreferences = .init(),
+        screenPreferences: ScreenCaptureSourcePreferences = .init()
     ) {
         self.sessions = sessions
         self.screenshotPreferences = screenshotPreferences
         self.audioPreferences = audioPreferences
+        self.screenPreferences = screenPreferences
         let window = SettingsWindow(
             contentRect: NSRect(x: 0, y: 0, width: 960, height: 700),
             styleMask: [.titled, .closable, .resizable],
@@ -250,9 +258,24 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         screenSourcePopup.selectItem(
             at: ScreenCaptureSourcePreference.allCases.firstIndex(of: source) ?? 0)
     }
-    @objc func recordingModeChanged() {
-        screenSourcePopup.isEnabled =
+    private func updateScreenControls() {
+        let enabled =
             selectedRecordingMode == .screen && interactionAvailability.capturePrivacyEnabled
+        for popup in [screenSourcePopup, frameRatePopup, pointerPopup] {
+            popup.isEnabled = enabled
+        }
+    }
+    @objc func frameRateChanged() {
+        screenPreferences.frameRate = CaptureFrameRate.allCases[frameRatePopup.indexOfSelectedItem]
+    }
+    @objc func pointerChanged() {
+        screenPreferences.pointer = CapturePointerStyle.allCases[pointerPopup.indexOfSelectedItem]
+    }
+    @objc func areaDimensionsChanged() {
+        screenPreferences.showAreaDimensions = areaDimensionsCheckbox.state == .on
+    }
+    @objc func recordingModeChanged() {
+        updateScreenControls()
         startRecordingButton.title =
             selectedRecordingMode == .screen
             ? L10n.text("Start Screen Recording") : L10n.text("Start Audio Recording")
@@ -276,8 +299,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         interactionAvailability = availability
         chooseDestinationButton.isEnabled = availability.destinationSelectionEnabled
         recordingMode.isEnabled = availability.capturePrivacyEnabled
-        screenSourcePopup.isEnabled =
-            availability.capturePrivacyEnabled && selectedRecordingMode == .screen
+        updateScreenControls()
         startRecordingButton.isEnabled =
             availability.capturePrivacyEnabled && availability.destinationSelectionEnabled
         checkPermissionsButton.isEnabled = startRecordingButton.isEnabled

@@ -194,10 +194,10 @@ stateDiagram-v2
 - Perform the requested PCM WAV conversion only after capture has stopped and
   outside capture callbacks.
 
-Long-duration and 4K60 acceptance gates remain roadmap criteria for future
-frame-rate controls. Current release gates exercise the implemented 30 fps
-display/window/application/region paths plus independent audio tracks and
-recovery states.
+All screen sources share one capture configuration for frame rate, pointer
+visibility and click highlights. Startup retries and resumed segments reuse
+that configuration. The [performance gates](testing.md#performance-gates)
+cover both 4K30 and 4K60 with independent audio tracks.
 
 ## DRY boundaries
 

@@ -41,8 +41,9 @@ reject skipped or missing build/security jobs even when a workflow is green.
 - hardware-required HEVC/AAC writer settings, collision-safe independent video
   and audio paths, and empty-segment finalization without publishing invalid media
 - display-profile and picker-derived 4K/even-dimension bounds, off-main picker
-  callback marshalling, memory-only source-mode persistence, region coordinate
-  conversion, video-session orchestration,
+  callback marshalling, screen preferences, all six frame-rate/pointer
+  combinations, region coordinate conversion and live pixel sizes,
+  video-session orchestration,
   bounded fresh-stream startup retries, classified failure manifests,
   idempotent stops, atomic whole-session exports, and contained source cleanup
 - model identifier validation, local-only failure behavior, pinned SHA-256
@@ -94,8 +95,8 @@ reject skipped or missing build/security jobs even when a workflow is green.
 - required Xcode 27.0 (`27A266a`) / Swift 6.4 builds and packaging on the
   owner-approved preview runner, with exact compiler identity in CI provenance
 
-Future pure tests will cover edit-operation serialization, click-event mapping,
-and out-of-process plugin capability denial.
+Future pure tests will cover edit-operation serialization and out-of-process
+plugin capability denial.
 
 ## CodeQL coverage
 
@@ -239,9 +240,23 @@ select one display, one application, and one independent window; close the
 source during one disposable recording and confirm Record stops and preserves
 the session. For **Custom Region…**, select a display, drag a region that does
 not include private content, and confirm the MOV dimensions and framing match
-the selection. Relaunch and confirm only the selected mode persists: Record
-must ask for the source again and must not retain a window title, app name,
-display identifier, or region.
+the live pixel readout and selection. Relaunch and confirm Record remembers
+the source mode but asks for the source again. It must retain no window title,
+app name, display identifier, or region.
+
+On a fresh profile, verify **30 fps** and **Visible** without click highlights.
+Use a moving test pattern at both frame rates with all three pointer choices.
+Check frame timing, cursor visibility, click placement on each display, privacy
+exclusions, separate audio tracks and pause/resume. Check persistence after
+relaunch and start from the menu, a shortcut and authorized automation.
+Verify keyboard and VoiceOver access in English and Spanish.
+
+Try **Custom Region…** and **Capture Area…** on 1× and 2× displays. Drag in
+both directions and up to the edges. Compare the readout to the saved MOV and
+PNG or JPEG, including odd sizes and areas larger than 4K. The overlay must
+be absent from each result. Turn off **Show area dimensions while dragging**
+in **General**, relaunch, and verify that both flows hide the size while
+preserving framing and Escape cancellation. Turn it back on and repeat.
 
 Check all six pages at the minimum window size: labels and help text must wrap,
 controls must remain reachable, and keyboard focus must stay on the visible page.
@@ -477,31 +492,70 @@ TCC grants and synthetic, non-sensitive media.
 | Area | Required cases |
 |---|---|
 | Source selection | each display, one window, one application, custom region, source disappears mid-session |
-| Video | 1080p30, 4K30, Retina scaling, HDR-to-SDR policy |
+| Video | 1080p and 4K at 30 and 60 fps, all pointer modes, Retina scaling, HDR-to-SDR policy |
 | Audio | mic only, system only, both, device switch, route reconfigure, silence, write failure |
 | Screenshots | full display, window, application, area, PNG/JPEG, clipboard, multiple displays and scale factors |
 | Lifecycle | pause/resume, sleep/wake, lock/unlock, permission denial/revocation, low disk, forced quit |
 | Recovery | termination before first frame, during each segment, during finalization, during plugin activation/restoration |
 | Built-in capabilities | notification, menu-bar, and Desktop-item capture privacy; names; Gifski handoff |
 
-Future camera, 60-fps, click-visualization, playback-speed, editor, and external
+Future camera, playback-speed, editor, and external
 extension-host rows become release requirements only after those features are
 implemented. They are not acceptance claims for the current app.
+
+## Live capture tests
+
+Run these opt-in tests on an idle, powered Apple Silicon Mac in an isolated
+login session. Use a local checkout with submodules, an unlocked desktop,
+existing Screen Recording permission for the runner, and at least 15 GB free.
+Keep other windows and notifications off the test displays. Ordinary CI and
+the local gate never start live capture.
+
+```sh
+python3 scripts/qa/live-capture.py mixed
+python3 scripts/qa/live-capture.py smoke
+caffeinate -di python3 scripts/qa/live-capture.py 4k60
+caffeinate -di python3 scripts/qa/live-capture.py 4k30
+```
+
+- **mixed** uses the pinned shared macOS display fixture under its desktop
+  lock. It temporarily adds a 1280 × 720 secondary display at 1× and then 2×.
+  macOS may briefly mirror the screen. The test extends only the fixture and
+  its mirrored built-in display for this session and checks restoration after
+  each run. An 801 × 405 point crop should yield an 801 × 405 screenshot and
+  800 × 404 movie at 1×, and 1602 × 810 for both at 2×.
+- **smoke** runs the 4K60 window path for ten seconds per pointer mode. Each
+  **4k60** or **4k30** command runs two 30-minute captures, first with a
+  visible pointer, then with native click highlights enabled. ScreenCaptureKit
+  captures only a moving test window behind the desktop. Keep the display
+  awake throughout. The driver stops on a failed check.
+- The probe uses Record's stream, bounded queue and hardware writer, decodes
+  a frame, checks the pattern, movie dimensions and duration, and reports
+  processed frames, drops, peak queue depth and peak resident memory. The
+  sustained test counts encoded frames by presentation timestamp, ignoring
+  empty edit markers. It requires at least 95% of the requested frames each minute and
+  overall, at most 1% queue or writer drops, a drained queue within its existing
+  capacity and a duration within one second of the target. Review the reported
+  memory trend separately. A short run cannot satisfy the sustained gate.
+
+The probe requests neither microphone nor system audio. Temporary media stays
+local and is removed on exit. These checks leave physical display changes,
+visible ring placement, permission flows and the separate hour-long audio
+drift check to the signed-app matrix above. Keep those results distinct in
+[issue #6](https://github.com/aindaco1/record/issues/6).
 
 ## Performance gates
 
 Use signposts and Instruments rather than wall-clock guesses. On the reference
 Mac, release candidates must demonstrate:
 
-- no sustained dropped frames during a 30-minute 4K30 capture
+- no sustained dropped frames in 30-minute 4K30 and 4K60 captures, each with
+  click highlights off and on
 - less than 50 ms A/V drift over one hour
 - bounded memory across a one-hour recording
 - no unbounded capture queue growth
 - bounded-memory WAV finalization whose measured throughput remains faster than
   real time for representative short and long recordings
-
-Repeat the 30-minute capture at 4K60 when 60-fps controls are implemented; that
-future criterion is not a release gate for the current 30-fps capture profile.
 
 Performance captures contain only generated test patterns and synthetic audio.
 They are never uploaded automatically.

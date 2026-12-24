@@ -184,6 +184,45 @@ final class ScreenshotShortcutRecorderTests: XCTestCase {
         XCTAssertFalse(controller.isTranscriptRefinementEnabled)
     }
 
+    func testAreaDimensionsDefaultOnAndPersistAcrossSettingsWindows() throws {
+        let suite = "AreaDimensions-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        func settings() -> SettingsWindowController {
+            SettingsWindowController(
+                screenshotPreferences: .init(defaults: defaults),
+                screenPreferences: .init(defaults: defaults))
+        }
+        let initial = settings()
+        XCTAssertEqual(initial.areaDimensionsCheckbox.state, .on)
+        initial.areaDimensionsCheckbox.performClick(nil)
+        let reopened = settings()
+        XCTAssertEqual(reopened.areaDimensionsCheckbox.state, .off)
+        reopened.areaDimensionsCheckbox.performClick(nil)
+        XCTAssertTrue(ScreenCaptureSourcePreferences(defaults: defaults).showAreaDimensions)
+    }
+
+    func testScreenControlsRestoreAndSaveTheSelectedVideoOptions() throws {
+        let suite = "ScreenSettings-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let screen = ScreenCaptureSourcePreferences(defaults: defaults)
+        screen.frameRate = .fps60
+        screen.pointer = .hidden
+        let controller = SettingsWindowController(
+            screenshotPreferences: .init(defaults: defaults), screenPreferences: screen)
+        let frameRate = controller.frameRatePopup
+        let pointer = controller.pointerPopup
+        XCTAssertEqual(frameRate.title, "60 fps")
+        XCTAssertEqual(pointer.title, L10n.text("Hidden"))
+        frameRate.selectItem(withTitle: "30 fps")
+        pointer.selectItem(withTitle: L10n.text("Visible with click highlights"))
+        XCTAssertTrue(frameRate.sendAction(frameRate.action, to: frameRate.target))
+        XCTAssertTrue(pointer.sendAction(pointer.action, to: pointer.target))
+        XCTAssertEqual(screen.frameRate, .fps30)
+        XCTAssertEqual(screen.pointer, .highlighted)
+    }
+
     func testUnifiedSettingsAppliesSharedInteractionAvailability() throws {
         let suite = "UnifiedSettingsAvailabilityTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -203,14 +242,20 @@ final class ScreenshotShortcutRecorderTests: XCTestCase {
         XCTAssertFalse(controller.startRecordingButton.isEnabled)
         XCTAssertFalse(controller.checkPermissionsButton.isEnabled)
         XCTAssertFalse(controller.screenSourcePopup.isEnabled)
+        XCTAssertFalse(controller.frameRatePopup.isEnabled)
+        XCTAssertFalse(controller.pointerPopup.isEnabled)
 
         controller.updateInteractionAvailability(.idle)
         XCTAssertTrue(controller.isDestinationSelectionEnabled)
         XCTAssertTrue(controller.areCapturePrivacyControlsEnabled)
         XCTAssertTrue(controller.startRecordingButton.isEnabled)
+        XCTAssertTrue(controller.frameRatePopup.isEnabled)
+        XCTAssertTrue(controller.pointerPopup.isEnabled)
         controller.recordingMode.selectedSegment = 1
         controller.recordingModeChanged()
         XCTAssertFalse(controller.screenSourcePopup.isEnabled)
+        XCTAssertFalse(controller.frameRatePopup.isEnabled)
+        XCTAssertFalse(controller.pointerPopup.isEnabled)
         XCTAssertEqual(controller.startRecordingButton.title, "Start Audio Recording")
     }
 

@@ -36,18 +36,9 @@ public struct SystemScreenCaptureSelectionPlan: Equatable, Sendable {
             }
         }
 
-        let selectedWidth = region?.width ?? contentRect.width
-        let selectedHeight = region?.height ?? contentRect.height
         let nativePixelSize = try ScreenshotPixelSize(
-            width: Int((selectedWidth * pointPixelScale).rounded(.up)),
-            height: Int((selectedHeight * pointPixelScale).rounded(.up))
-        )
-        guard
-            let outputSize = CaptureOutputSize.boundedForCapture(
-                pixelWidth: nativePixelSize.width,
-                pixelHeight: nativePixelSize.height
-            )
-        else {
+            region: region ?? contentRect, pointPixelScale: pointPixelScale)
+        guard let outputSize = nativePixelSize.videoOutputSize else {
             throw ScreenCaptureAdapterError.invalidSystemSelection
         }
 

@@ -26,6 +26,8 @@ unless a procedure says otherwise.
   operation for the local gate.
 - [Repository instructions](../AGENTS.md): requirements for automated contributors.
 - [Roadmap](project/roadmap.md): current direction, deferred ideas, and non-goals.
+- [NewKap comparison](project/newkap-review-2026-12-24.md) proposes a small
+  screen-recording update and two independent follow-ups.
 - [Handy comparison](project/handy-review-2026-10-02.md): October 2 research and
   original usability and reliability proposals, with links to the shipped 1.5.0 work.
 - [Settings UX review](project/settings-ux-review-2026-10-03.md): approved sidebar
@@ -61,7 +63,7 @@ unless a procedure says otherwise.
 - [GitHub Actions outage runbook](runbooks/github-actions-outage.md): incident
   handling and recovery.
 - [Changelog](../CHANGELOG.md): user-facing changes by version.
-- [Record 1.5.1 release notes](releases/1.5.1.md) and
+- [Record 1.6.0 release notes](releases/1.6.0.md) and
   [earlier release notes](releases/). Version 1.4.8 was not published; its planned
   maintenance was included in 1.5.0.
 

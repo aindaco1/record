@@ -125,7 +125,9 @@ final class VideoRecordingSessionTests: XCTestCase {
     }
 
     func testTransientStartupFailuresRetryWithFreshPipelines() async throws {
-        let fixture = try makeFixture()
+        var fixture = try makeFixture()
+        fixture.configuration.frameRate = .fps60
+        CapturePointerStyle.highlighted.apply(to: &fixture.configuration)
         defer { try? FileManager.default.removeItem(at: fixture.root) }
         let firstFailure = CaptureFailure(
             code: .internalFailure,
@@ -154,7 +156,7 @@ final class VideoRecordingSessionTests: XCTestCase {
         let outcome = try await session.stop(endedAt: fixture.endedAt)
 
         XCTAssertEqual(outcome.state, .finalized)
-        XCTAssertEqual(builder.pipelineCount, 3)
+        XCTAssertEqual(builder.configurations, Array(repeating: fixture.configuration, count: 3))
         XCTAssertEqual(builder.counts, .init(starts: 3, stops: 3))
     }
 
@@ -221,7 +223,9 @@ final class VideoRecordingSessionTests: XCTestCase {
     }
 
     func testPauseResumeRotatesImmutableSegmentsAndRecordsIdempotentEvents() async throws {
-        let fixture = try makeFixture()
+        var fixture = try makeFixture()
+        fixture.configuration.frameRate = .fps60
+        CapturePointerStyle.highlighted.apply(to: &fixture.configuration)
         defer { try? FileManager.default.removeItem(at: fixture.root) }
         let builder = FakeVideoCapturePipelineBuilder(behavior: .success)
         let combiner = FakeVideoSegmentCombiner()
@@ -243,6 +247,7 @@ final class VideoRecordingSessionTests: XCTestCase {
         let outcome = try await session.stop(endedAt: fixture.endedAt)
 
         XCTAssertEqual(outcome.state, .finalized)
+        XCTAssertEqual(builder.configurations, Array(repeating: fixture.configuration, count: 2))
         XCTAssertEqual(builder.counts, .init(starts: 2, stops: 2))
         XCTAssertEqual(combiner.combinedSegmentIndices, [1, 2])
         for filename in [
@@ -447,6 +452,7 @@ private final class FakeVideoCapturePipelineBuilder: VideoCapturePipelineBuildin
     }
 
     var pipelineCount: Int { lock.withLock { pipelines.count } }
+    var configurations: [CaptureConfiguration] { lock.withLock { pipelines.map(\.configuration) } }
 
     func makePipeline(
         configuration: CaptureConfiguration,
@@ -457,13 +463,15 @@ private final class FakeVideoCapturePipelineBuilder: VideoCapturePipelineBuildin
         let behavior = lock.withLock {
             behaviors[min(pipelines.count, behaviors.count - 1)]
         }
-        let pipeline = FakeVideoCapturePipeline(outputURLs: outputURLs, behavior: behavior)
+        let pipeline = FakeVideoCapturePipeline(
+            configuration: configuration, outputURLs: outputURLs, behavior: behavior)
         lock.withLock { pipelines.append(pipeline) }
         return pipeline
     }
 }
 
 private final class FakeVideoCapturePipeline: VideoCapturePipeline, @unchecked Sendable {
+    let configuration: CaptureConfiguration
     private let outputURLs: VideoCaptureOutputURLs
     private let behavior: FakeVideoCapturePipelineBuilder.Behavior
     private let lock = NSLock()
@@ -471,9 +479,11 @@ private final class FakeVideoCapturePipeline: VideoCapturePipeline, @unchecked S
     private var stopCount = 0
 
     init(
+        configuration: CaptureConfiguration,
         outputURLs: VideoCaptureOutputURLs,
         behavior: FakeVideoCapturePipelineBuilder.Behavior
     ) {
+        self.configuration = configuration
         self.outputURLs = outputURLs
         self.behavior = behavior
     }
