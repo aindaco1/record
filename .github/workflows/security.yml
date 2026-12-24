@@ -36,7 +36,10 @@ jobs:
     concurrency:
       group: codeql-${{ github.ref }}
       cancel-in-progress: true
-    runs-on: xcode-27
+    # CodeQL cannot import Swift 6.4 modules. This build is for analysis only.
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -44,8 +47,12 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Select pinned released Xcode
-        run: ./scripts/ci/select-stable-xcode.sh
+      - name: Verify CodeQL toolchain
+        run: |
+          version="$(xcodebuild -version)"
+          echo "$version"
+          [[ "$version" == $'Xcode 26.6\nBuild version 17F113' ]]
+          swift --version
 
       - name: Resolve locked dependencies
         run: |
@@ -60,11 +67,7 @@ jobs:
           build-mode: manual
 
       - name: Build
-        # CodeQL's rewritten sandbox-exec cannot launch on this runner. This flag
-        # affects only SwiftPM's build-time manifest sandbox in the isolated scan.
-        run: >-
-          swift build -c release --arch arm64
-          --disable-automatic-resolution --disable-sandbox
+        run: swift build -c release --arch arm64 --disable-automatic-resolution
 
       - name: Analyze
         id: analyze
@@ -78,6 +81,9 @@ jobs:
           CODEQL: ${{ steps.init.outputs.codeql-path }}
           DATABASE: ${{ fromJSON(steps.analyze.outputs.db-locations).swift }}
         run: |
-          "$CODEQL" bqrs decode --format=csv --entities=string --no-titles \
-            "$DATABASE/results/codeql/swift-queries/diagnostics/ExtractedFiles.bqrs" |
-            python3 scripts/ci/check-codeql-coverage.py
+          for query in ExtractedFiles internal/UnresolvedAstNodes internal/ExtractionErrors; do
+            "$CODEQL" bqrs decode --format=csv --entities=string --no-titles \
+              "$DATABASE/results/codeql/swift-queries/diagnostics/$query.bqrs" \
+              > "$RUNNER_TEMP/${query##*/}.csv"
+          done
+          python3 scripts/ci/check-codeql-coverage.py "$RUNNER_TEMP"

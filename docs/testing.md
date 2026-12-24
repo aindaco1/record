@@ -104,7 +104,13 @@ every tracked Swift path under `Sources/`. A successful build can still leave
 an entire module out of the database if the extractor crashes. Missing paths
 fail the job even when CodeQL reports no alerts. The expected list comes from
 Git so new production files are covered automatically. Test files and generated
-sources are outside this check.
+sources are outside this path check.
+
+The same job requires zero unresolved syntax tree nodes and zero compiler
+errors across the entire database, including dependencies. It reads CodeQL's
+existing diagnostics. If all files are present but type resolution fails,
+check the [analysis compiler and SDK](adr/0020-xcode-27-release-toolchain.md)
+before changing Swift source.
 
 ## Help and diagnostics acceptance
 

@@ -17,7 +17,7 @@ toolchain promotion and a signed release on September 21, 2026.
 
 ## Decision
 
-Authoritative build/package, sanitizer, CodeQL and release jobs use `xcode-27`.
+Authoritative build/package, sanitizer and release jobs use `xcode-27`.
 The shared selector chooses `/Applications/Xcode_27.0.app/Contents/Developer`
 and requires both `Xcode 27.0` and build `27A266a`. Missing or different
 toolchains fail closed. The existing required **Swift tests and arm64 build**
@@ -38,6 +38,16 @@ The FoundationModels adviser adopts `GenerationOptions(samplingMode:)` from
 the new SDK. The API supports back deployment to macOS 26, preserving the
 existing availability gate and greedy sampling behavior. The application's
 macOS 15 deployment target and Apple Silicon architecture do not change.
+
+### Amendment for Swift analysis (2026-12-23)
+
+Only the CodeQL job uses `macos-26` with Xcode 26.6 build `17F113`.
+[CodeQL cannot trace Swift 6.4](https://github.blog/changelog/2026-10-19-codeql-changes-for-macos-27-xcode-27-and-swift-6-4/).
+Its Swift 6.3 extractor recorded files while failing to import SDK and
+package modules. The scan compiles the same locked sources for analysis
+only. Release still requires a successful scan of the exact commit and
+takes the app exclusively from the Xcode 27.0 CI build. Revisit this
+exception when CodeQL supports the release compiler.
 
 ## Consequences
 

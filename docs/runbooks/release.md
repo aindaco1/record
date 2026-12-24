@@ -1,13 +1,15 @@
 # Release runbook
 
 Record releases are Apple-Silicon-only, Developer ID signed, notarized, and
-published from a signed semantic-version tag. Authoritative CI, CodeQL and
+published from a signed semantic-version tag. Authoritative CI and
 release jobs use GitHub's `xcode-27` image with released Xcode 27.0 build
 `27A266a`. The image remains public preview, explicitly approved by the
 repository owner on September 21, 2026; this is not a claim of runner GA.
 [ADR 0020](../adr/0020-xcode-27-release-toolchain.md) records the decision.
 A missing or changed pinned compiler fails the gate; do not silently use the
-runner default or rebuild the application during release.
+runner default or rebuild the application during release. The required
+[CodeQL scan](../testing.md#codeql-coverage) uses its own compiler and supplies
+no release artifacts.
 
 ## Credentials
 
