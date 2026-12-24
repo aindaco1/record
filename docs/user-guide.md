@@ -100,7 +100,9 @@ Choose these options in **Settings… → Recording** before starting a screen r
 
 - **Maximum frame rate** defaults to **30 fps**. Choose **60 fps** for smoother
   motion. It can increase processing load and file size. A still screen may
-  produce fewer frames.
+  produce fewer frames. For sustained 4K recording at 60 fps, plug your Mac
+  into power. On battery, the frame rate can fall below 60 fps even when
+  Record saves every frame it receives. Choose **30 fps** to reduce the load.
 - **Pointer** defaults to **Visible**. Choose **Hidden** to omit the pointer or
   **Visible with click highlights** to draw a ring around clicks. The highlights
   are part of the saved video. Screenshots always exclude the pointer.

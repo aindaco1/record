@@ -505,8 +505,10 @@ implemented. They are not acceptance claims for the current app.
 
 ## Live capture tests
 
-Run these opt-in tests on an idle, powered Apple Silicon Mac in an isolated
-login session. Use a local checkout with submodules, an unlocked desktop,
+Run these opt-in tests on an idle Apple Silicon Mac connected to power in an
+isolated login session. Record any switch to battery power and the affected
+minutes. Live delivery can slow even when the writer reports zero drops.
+Use a local checkout with submodules, an unlocked desktop,
 existing Screen Recording permission for the runner, and at least 15 GB free.
 Keep other windows and notifications off the test displays. Ordinary CI and
 the local gate never start live capture.
