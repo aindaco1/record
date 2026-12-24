@@ -530,6 +530,8 @@ caffeinate -di python3 scripts/qa/live-capture.py 4k30
   per pointer mode. **4k60** and **4k30** each run two 30-minute captures,
   first with a visible pointer, then with native click highlights enabled.
   ScreenCaptureKit captures only a moving test window behind the desktop.
+  A small animated strip at the screen edge keeps the adaptive display active
+  during the test. It ignores clicks and stays outside the captured window.
   Keep the display awake throughout. Long runs stop on the first failure.
 - Add **--controlled** to any window test to isolate the queue and writer.
   It feeds synthetic 4K pixel buffers in real time using each mode's pixel

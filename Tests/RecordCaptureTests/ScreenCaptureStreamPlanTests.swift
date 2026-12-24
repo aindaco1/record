@@ -22,7 +22,8 @@ final class ScreenCaptureStreamPlanTests: XCTestCase {
         let configuration = plan.makeStreamConfiguration()
         XCTAssertEqual(configuration.width, 4_096)
         XCTAssertEqual(configuration.height, 2_160)
-        XCTAssertEqual(configuration.minimumFrameInterval, CMTime(value: 1, timescale: 60))
+        XCTAssertEqual(plan.framesPerSecond, 60)
+        XCTAssertEqual(configuration.minimumFrameInterval, .zero)
         XCTAssertEqual(configuration.queueDepth, 5)
         XCTAssertEqual(
             configuration.pixelFormat,

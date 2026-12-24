@@ -46,7 +46,31 @@ public struct ScreenCaptureTimestamp: Equatable, Sendable {
 public struct ScreenCaptureTimestampTracker: Sendable {
     private var latest: [ScreenCaptureSampleKind: ScreenCaptureTimestamp] = [:]
 
-    public init() {}
+    private let screenInterval: CMTime?
+    private var nextScreenTime: CMTime?
+
+    public init() { screenInterval = nil }
+
+    init(plan: ScreenCaptureStreamPlan) {
+        screenInterval = plan.usesNativeRefresh ? plan.frameInterval : nil
+    }
+
+    mutating func timestampForDelivery(
+        _ time: CMTime, kind: ScreenCaptureSampleKind
+    ) throws -> ScreenCaptureTimestamp? {
+        let previous = latest[kind]
+        let timestamp = try observe(time, kind: kind)
+        guard kind == .screen, let screenInterval else { return timestamp }
+        // Schedule in whole ticks per frame to avoid rounding drift on nanosecond clocks.
+        // Keep the original PTS for the writer and advance from the deadline to absorb jitter.
+        let tick = time.convertScale(screenInterval.timescale * 1_000, method: .default)
+        let due = nextScreenTime ?? tick
+        guard tick >= due, timestamp != previous else { return nil }
+        let next = due + screenInterval
+        // Reset after a stall so an idle screen earns no burst of extra frames.
+        nextScreenTime = tick >= next + screenInterval ? tick + screenInterval : max(tick, next)
+        return timestamp
+    }
 
     @discardableResult
     public mutating func observe(

@@ -76,27 +76,34 @@ struct LiveCapture {
     }
 
     static func pattern(on screen: NSScreen, size: CGSize, level: NSWindow.Level) -> NSWindow {
+        let indicator = level == .floating
+        let origin = indicator ? CGPoint(x: 4, y: 4) : .zero
         let window = NSWindow(
-            contentRect: .init(origin: .zero, size: size), styleMask: .borderless,
+            contentRect: .init(origin: origin, size: size), styleMask: .borderless,
             backing: .buffered, defer: false, screen: screen)
         window.hasShadow = false
         window.ignoresMouseEvents = true
         window.level = level
-        window.backgroundColor = .blue
+        window.backgroundColor = indicator ? .darkGray : .blue
         window.contentView?.wantsLayer = true
         let stripe = CALayer()
-        stripe.backgroundColor = NSColor.yellow.cgColor
+        stripe.backgroundColor = (indicator ? NSColor.systemBlue : .yellow).cgColor
         stripe.frame = CGRect(x: 0, y: 0, width: size.width / 10, height: size.height)
         window.contentView?.layer?.addSublayer(stripe)
         let motion = CABasicAnimation(keyPath: "position.x")
         motion.fromValue = size.width * 0.1
         motion.toValue = size.width * 0.9
-        motion.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 60)
-        motion.duration = 2
+        let hz = Float(min(max(60, screen.maximumFramesPerSecond), 120))
+        motion.preferredFrameRateRange = CAFrameRateRange(minimum: hz, maximum: hz, preferred: hz)
+        motion.duration = indicator ? 0.6 : 2
         motion.autoreverses = true
         motion.repeatCount = .infinity
         stripe.add(motion, forKey: "move")
-        window.orderBack(nil)
+        if indicator {
+            window.orderFrontRegardless()
+        } else {
+            window.orderBack(nil)
+        }
         CATransaction.flush()
         return window
     }
@@ -117,7 +124,13 @@ struct LiveCapture {
         let window = pattern(
             on: screen, size: size,
             level: .init(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 1))
-        defer { window.orderOut(nil) }
+        // A fully occluded animation can let adaptive displays downshift. Keep
+        // a small, click-through activity strip visible outside the captured window.
+        let indicator = pattern(on: screen, size: CGSize(width: 100, height: 5), level: .floating)
+        defer {
+            indicator.orderOut(nil)
+            window.orderOut(nil)
+        }
         try await Task.sleep(for: .milliseconds(500))
         guard window.frame.size == size, window.backingScaleFactor == scale, window.windowNumber > 0
         else {

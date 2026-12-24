@@ -51,7 +51,7 @@ final class ScreenCaptureSourcePreferencesTests: XCTestCase {
                 let stream = plan.makeStreamConfiguration()
                 XCTAssertEqual(
                     stream.minimumFrameInterval,
-                    CMTime(value: 1, timescale: CMTimeScale(rate.rawValue)))
+                    rate == .fps60 ? .zero : CMTime(value: 1, timescale: 30))
                 XCTAssertEqual(stream.showsCursor, pointer != .hidden)
                 XCTAssertEqual(stream.showMouseClicks, pointer == .highlighted)
                 XCTAssertEqual(plan.pixelFormat, pointer == .highlighted ? .bgra : .videoRange420)

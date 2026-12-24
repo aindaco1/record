@@ -25,6 +25,12 @@ flowchart LR
   a main display as a silent fallback.
 - Region rectangles use display-local logical points and must fit entirely
   inside the selected display.
+- The default 30 fps mode uses ScreenCaptureKit's minimum frame interval.
+  At 60 fps, request native refresh and select real frames by presentation
+  time before the bounded queue. A fixed 1/60 second input throttle missed
+  updates on variable-refresh displays. The router advances its deadline
+  from the previous deadline to absorb jitter and resets after a stall.
+  It never fills gaps, retimes frames, or paces audio.
 - The WindowServer frame queue is fixed at five frames and validated within
   `3...8`. Downstream media queues must also be bounded; the adapter never
   creates one `Task` per sample.
